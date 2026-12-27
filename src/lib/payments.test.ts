@@ -9,7 +9,9 @@ import {
   editPayment,
   nextDueDate,
   paymentPlan,
+  needsAttention,
   removePayment,
+  setPaymentArchived,
   setAsideFor,
   totalDueBy,
   undoPaid,
@@ -148,6 +150,18 @@ describe("editing and deleting", () => {
     const gone = removePayment(saved, id);
     expect(gone.payments).toEqual([]);
     expect(dayTotals(today, gone.transactions).safeToSpend).toBe(900);
+  });
+});
+
+describe("archiving", () => {
+  it("stops counting and reminding, and can be brought back", () => {
+    const away = setPaymentArchived(base, id, true, now);
+    expect(totalDueBy(away.payments, "2028-01-01")).toBe(0);
+    expect(needsAttention(away.payments[0], "2027-01-05")).toBe(false);
+    expect(buildPaymentCalendar(away.payments, now)).not.toContain("VEVENT");
+    const back = setPaymentArchived(away, id, false);
+    expect(totalDueBy(back.payments, "2027-01-05")).toBe(900);
+    expect(needsAttention(back.payments[0], "2027-01-05")).toBe(true);
   });
 });
 

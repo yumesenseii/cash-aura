@@ -89,8 +89,8 @@ export default function GoalsPage() {
           <li key={goal.id}>
             <GoalRow
               goal={goal}
-              swiped={swipedId === goal.id}
-              onSwipe={(open) => setSwipedId(open ? goal.id : null)}
+              side={swipedId === goal.id ? "left" : null}
+              onSwipe={(side) => setSwipedId(side ? goal.id : null)}
               onOpen={() => setOpenedId(goal.id)}
               onAdd={() => addTo(goal)}
               onArchive={() => toggleArchive(goal)}

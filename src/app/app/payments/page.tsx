@@ -7,7 +7,9 @@ import {
   SetAsideModal,
 } from "@/components/PaymentForms";
 import { heroAction, PageHero } from "@/components/PageHero";
-import { DateChip } from "@/components/ui/DateChip";
+import { Modal } from "@/components/Modal";
+import { PaymentRow, paymentStatus } from "@/components/PaymentRow";
+import type { SwipeSide } from "@/components/ui/SwipeRow";
 import { SectionHead, Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { sendPaymentsToCalendar } from "@/lib/calendar";
@@ -17,16 +19,23 @@ import {
   isPaidOff,
   openPayments,
   paymentPlan,
+  type PaymentPlan,
   totalDueBy,
 } from "@/lib/payments";
 import type { Payment } from "@/lib/types";
 import { formatLongDate, formatPeso, roundCents } from "@/lib/utils";
 
-type Dialog = { type: "form" | "setAside" | "paid"; id?: string };
+type Dialog = { type: "form" | "setAside" | "paid" | "details"; id?: string };
 
 export default function PaymentsPage() {
-  const { ready, state, today, deletePayment, undoPayment } = useCashora();
+  const { ready, state, today, deletePayment, archivePayment, undoPayment } =
+    useCashora();
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [swiped, setSwiped] = useState<{
+    id: string;
+    side: SwipeSide;
+  } | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
   const [calendarError, setCalendarError] = useState("");
 
   if (!ready) {
@@ -44,6 +53,7 @@ export default function PaymentsPage() {
   const setAside = roundCents(plans.reduce((s, p) => s + p.plan.setAside, 0));
   const forToday = roundCents(plans.reduce((s, p) => s + p.plan.leftToday, 0));
   const finished = state.payments.filter(isPaidOff);
+  const archived = state.payments.filter((p) => p.archivedAt && !isPaidOff(p));
   const history = state.payments
     .flatMap((payment) =>
       payment.records.map((record) => ({
@@ -65,10 +75,39 @@ export default function PaymentsPage() {
         `Delete “${payment.name}”?\n\nMoney you already logged for it stays in History.`,
       )
     ) {
+      close();
       deletePayment(payment.id);
     }
   }
 
+  function toggleArchive(payment: Payment) {
+    close();
+    archivePayment(payment.id, !payment.archivedAt);
+  }
+
+  function renderRows(payments: Payment[]) {
+    return (
+      <ul className="divide-y divide-[var(--color-mist)] border-t border-[var(--color-mist)]">
+        {payments.map((payment) => (
+          <li key={payment.id}>
+            <PaymentRow
+              payment={payment}
+              plan={paymentPlan(payment, state.transactions, today.dayId)}
+              side={swiped?.id === payment.id ? swiped.side : null}
+              onSwipe={(side) => setSwiped(side && { id: payment.id, side })}
+              onOpen={() => setDialog({ type: "details", id: payment.id })}
+              onSetAside={() => setDialog({ type: "setAside", id: payment.id })}
+              onPaid={() => setDialog({ type: "paid", id: payment.id })}
+              onArchive={() => toggleArchive(payment)}
+              onDelete={() => confirmDelete(payment)}
+            />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  const opened = picked("details");
   const dueCount = plans.filter((p) => p.plan.daysLeft <= 3).length;
 
   return (
@@ -112,21 +151,15 @@ export default function PaymentsPage() {
           </Surface>
         ) : (
           <>
-            <ul className="space-y-4">
-              {plans.map(({ payment, plan }) => (
-                <PaymentCard
-                  key={payment.id}
-                  payment={payment}
-                  plan={plan}
-                  onSetAside={() =>
-                    setDialog({ type: "setAside", id: payment.id })
-                  }
-                  onPaid={() => setDialog({ type: "paid", id: payment.id })}
-                  onEdit={() => setDialog({ type: "form", id: payment.id })}
-                  onDelete={() => confirmDelete(payment)}
+            <Surface className="overflow-hidden">
+              <div className="px-5 pt-5">
+                <SectionHead
+                  title="Upcoming"
+                  sub="Swipe right to set aside or pay, left to archive or delete"
                 />
-              ))}
-            </ul>
+              </div>
+              {renderRows(open)}
+            </Surface>
 
             <Surface>
               <SectionHead
@@ -201,7 +234,38 @@ export default function PaymentsPage() {
             </ul>
           </Surface>
         )}
+
+        {archived.length > 0 && (
+          <Surface className="overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowArchived((v) => !v)}
+              aria-expanded={showArchived}
+              className="flex min-h-14 w-full cursor-pointer items-center justify-between px-5 text-left text-lg font-semibold"
+            >
+              Archived ({archived.length})
+              <span className="text-sm text-[#21669f]">
+                {showArchived ? "Hide" : "Show"}
+              </span>
+            </button>
+            {showArchived && renderRows(archived)}
+          </Surface>
+        )}
       </div>
+
+      <Modal open={Boolean(opened)} title={opened?.name ?? ""} onClose={close}>
+        {opened && (
+          <PaymentDetails
+            payment={opened}
+            plan={paymentPlan(opened, state.transactions, today.dayId)}
+            onSetAside={() => setDialog({ type: "setAside", id: opened.id })}
+            onPaid={() => setDialog({ type: "paid", id: opened.id })}
+            onEdit={() => setDialog({ type: "form", id: opened.id })}
+            onArchive={() => toggleArchive(opened)}
+            onDelete={() => confirmDelete(opened)}
+          />
+        )}
+      </Modal>
 
       <PaymentFormModal
         open={dialog?.type === "form"}
@@ -214,22 +278,23 @@ export default function PaymentsPage() {
   );
 }
 
-function PaymentCard({
+function PaymentDetails({
   payment,
   plan,
   onSetAside,
   onPaid,
   onEdit,
+  onArchive,
   onDelete,
 }: {
   payment: Payment;
-  plan: ReturnType<typeof paymentPlan>;
+  plan: PaymentPlan;
   onSetAside: () => void;
   onPaid: () => void;
   onEdit: () => void;
+  onArchive: () => void;
   onDelete: () => void;
 }) {
-  const urgent = plan.daysLeft <= 3;
   const percent = Math.min(100, (plan.setAside / payment.amount) * 100);
   const repeats =
     payment.repeat === "monthly"
@@ -240,98 +305,86 @@ function PaymentCard({
   const left = payment.paymentsLeft;
 
   return (
-    <Surface as="li">
-      <div className="flex items-start gap-3">
-        <DateChip dayId={payment.dueDate} urgent={urgent} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="break-words text-lg font-semibold leading-snug">
-              {payment.name}
-            </h2>
-            <p className="shrink-0 text-lg font-bold leading-snug tabular-nums">
-              {formatPeso(payment.amount)}
-            </p>
-          </div>
-          <p
-            className={`text-sm font-semibold ${
-              urgent ? "text-[var(--color-brown)]" : ""
-            }`}
-          >
-            {dueLabel(plan.daysLeft)}
-          </p>
+    <div className="space-y-4">
+      <div>
+        <p className="text-3xl font-bold tabular-nums">
+          {formatPeso(payment.amount)}
+        </p>
+        <p className="text-sm">
+          <strong className="font-semibold">{dueLabel(plan.daysLeft)}</strong>,{" "}
+          {formatLongDate(payment.dueDate)}
+        </p>
+        <p className="text-sm text-[var(--color-deep)]/75">
+          {payment.kind}, {repeats}
+        </p>
+        {left ? (
           <p className="text-sm text-[var(--color-deep)]/75">
-            {payment.kind}, {repeats}
+            {left} {left === 1 ? "payment" : "payments"} left,{" "}
+            {formatPeso(left * payment.amount)} in total
           </p>
-          {left ? (
-            <p className="text-sm text-[var(--color-deep)]/75">
-              {left} {left === 1 ? "payment" : "payments"} left,{" "}
-              {formatPeso(left * payment.amount)} in total
-            </p>
-          ) : null}
-        </div>
+        ) : null}
       </div>
       {payment.note && (
-        <p className="mt-3 break-words text-sm">{payment.note}</p>
+        <p className="break-words rounded-xl bg-[var(--color-mist)] px-4 py-3 text-sm">
+          {payment.note}
+        </p>
       )}
-      <div className="mt-4 space-y-4">
-        <div>
-          <div className="mb-2 flex justify-between gap-3 text-sm">
-            <span>{formatPeso(plan.setAside)} set aside</span>
-            <span className="text-right font-semibold">
-              {plan.remaining === 0
-                ? "Ready to pay"
-                : plan.daysLeft <= 0
-                  ? `${formatPeso(plan.remaining)} still needed`
-                  : plan.leftToday === 0
-                    ? "Done for today"
-                    : plan.daysLeft === 1
-                      ? `${formatPeso(plan.leftToday)} needed today`
-                      : `${formatPeso(plan.perDay)} a day`}
-            </span>
-          </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-[var(--color-mist)]">
-            <div
-              className="grow h-full rounded-full bg-[image:var(--grad-blue)]"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+      <div>
+        <div className="mb-2 flex justify-between gap-3 text-sm">
+          <span>{formatPeso(plan.setAside)} set aside</span>
+          <span className="text-right font-semibold">
+            {paymentStatus(plan)}
+          </span>
         </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-[var(--color-mist)]">
+          <div
+            className="grow h-full rounded-full bg-[image:var(--grad-blue)]"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+      {!payment.archivedAt && (
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={onSetAside}
             disabled={plan.remaining === 0}
-            className="btn-save min-h-12 cursor-pointer rounded-xl text-sm font-semibold text-white disabled:cursor-default"
+            className="btn-save min-h-12 cursor-pointer rounded-xl font-semibold text-white disabled:cursor-default"
           >
             Set aside
           </button>
           <button
             type="button"
             onClick={onPaid}
-            className="btn-expense min-h-12 cursor-pointer rounded-xl text-sm font-semibold text-white"
+            className="btn-expense min-h-12 cursor-pointer rounded-xl font-semibold text-white"
           >
             Mark as paid
           </button>
         </div>
-        <div className="-mb-3 -mt-2 grid grid-cols-2 gap-3 text-sm font-semibold">
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label={`Edit ${payment.name}`}
-            className="min-h-11 cursor-pointer"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label={`Delete ${payment.name}`}
-            className="min-h-11 cursor-pointer text-red-700"
-          >
-            Delete
-          </button>
-        </div>
+      )}
+      <div className="grid grid-cols-3 gap-3 text-sm font-semibold">
+        <button
+          type="button"
+          onClick={onEdit}
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--color-mist)]"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={onArchive}
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--color-tan)] text-[#4f2f1a]"
+        >
+          {payment.archivedAt ? "Restore" : "Archive"}
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="min-h-11 cursor-pointer rounded-xl bg-red-50 text-red-700"
+        >
+          Delete
+        </button>
       </div>
-    </Surface>
+    </div>
   );
 }

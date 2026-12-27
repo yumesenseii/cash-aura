@@ -24,6 +24,7 @@ import {
   createPayment,
   editPayment,
   removePayment,
+  setPaymentArchived,
   undoPaid,
 } from "@/lib/payments";
 import { shareDuePayments } from "@/lib/reminders";
@@ -73,6 +74,7 @@ type CashoraContextValue = {
   addPayment: (input: PaymentInput) => void;
   updatePayment: (id: string, input: PaymentInput) => void;
   deletePayment: (id: string) => void;
+  archivePayment: (id: string, archived: boolean) => void;
   /** False means it was not saved: today has no starting cash yet. */
   setAsideForPayment: (input: {
     paymentId: string;
@@ -113,6 +115,8 @@ const paymentActions = {
   updatePayment: (id: string, input: PaymentInput) =>
     updateState((prev) => editPayment(prev, id, input)),
   deletePayment: (id: string) => updateState((prev) => removePayment(prev, id)),
+  archivePayment: (id: string, archived: boolean) =>
+    updateState((prev) => setPaymentArchived(prev, id, archived)),
   setAsideForPayment: (input: Parameters<typeof applySetAside>[1]) =>
     commitEntry(applySetAside(getState(), input)),
   payPayment: (input: Parameters<typeof applyPaid>[1]) =>

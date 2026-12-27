@@ -9,25 +9,37 @@ export type SwipeAction = {
   onClick: () => void;
 };
 
+/** Which way the row has been slid, if at all. */
+export type SwipeSide = "left" | "right" | null;
+
 const ACTION_WIDTH = 76;
 
-/** A row that slides left, by finger or mouse, to show its actions. */
+/** How far past zero a slide must go before the row stays open. */
+const COMMIT = 36;
+
+/** A row that slides, by finger or mouse, to show actions on either side. */
 export function SwipeRow({
-  open,
-  onOpenChange,
-  actions,
+  side,
+  onSideChange,
+  leftActions,
+  rightActions = [],
   children,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  actions: SwipeAction[];
+  side: SwipeSide;
+  onSideChange: (side: SwipeSide) => void;
+  /** Shown by swiping left. */
+  leftActions: SwipeAction[];
+  /** Shown by swiping right. */
+  rightActions?: SwipeAction[];
   children: ReactNode;
 }) {
-  const width = ACTION_WIDTH * actions.length;
+  const min = -ACTION_WIDTH * leftActions.length;
+  const max = ACTION_WIDTH * rightActions.length;
+  const rest = side === "left" ? min : side === "right" ? max : 0;
   const start = useRef<{ x: number; y: number; sliding: boolean } | null>(null);
   const slid = useRef(false);
   const [drag, setDrag] = useState<number | null>(null);
-  const offset = drag ?? (open ? -width : 0);
+  const offset = drag ?? rest;
 
   function handleDown(e: PointerEvent) {
     slid.current = false;
@@ -50,31 +62,38 @@ export function SwipeRow({
       slid.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    const next = (open ? -width : 0) + dx;
-    setDrag(Math.max(-width - 24, Math.min(0, next)));
+    // An open row slides shut first; it never jumps to the other side.
+    const low = side === "right" ? 0 : min - 24;
+    const high = side === "left" ? 0 : max ? max + 24 : 0;
+    setDrag(Math.max(low, Math.min(high, rest + dx)));
   }
 
   function handleEnd() {
     if (start.current?.sliding && drag !== null) {
-      onOpenChange(open ? drag < -width + 36 : drag < -36);
+      if (side === "left") onSideChange(drag < min + COMMIT ? "left" : null);
+      else if (side === "right") {
+        onSideChange(drag > max - COMMIT ? "right" : null);
+      } else {
+        onSideChange(drag < -COMMIT ? "left" : drag > COMMIT ? "right" : null);
+      }
     }
     start.current = null;
     setDrag(null);
   }
 
-  return (
-    <div className="relative overflow-hidden">
+  function renderActions(actions: SwipeAction[], shown: boolean, edge: string) {
+    return (
       <div
-        className="absolute inset-y-0 right-0 flex"
+        className={`absolute inset-y-0 flex ${edge}`}
         // Reachable only while shown; the details panel has the same actions.
-        style={{ visibility: offset < 0 ? "visible" : "hidden" }}
+        style={{ visibility: shown ? "visible" : "hidden" }}
       >
         {actions.map((action) => (
           <button
             key={action.label}
             type="button"
             onClick={() => {
-              onOpenChange(false);
+              onSideChange(null);
               action.onClick();
             }}
             className="flex cursor-pointer flex-col items-center justify-center gap-1 text-[13px] font-semibold text-white"
@@ -85,6 +104,13 @@ export function SwipeRow({
           </button>
         ))}
       </div>
+    );
+  }
+
+  return (
+    <div className="relative overflow-hidden">
+      {renderActions(rightActions, offset > 0, "left-0")}
+      {renderActions(leftActions, offset < 0, "right-0")}
       <div
         className="swipe-face relative bg-white"
         style={{
@@ -97,10 +123,10 @@ export function SwipeRow({
         onPointerCancel={handleEnd}
         onClickCapture={(e) => {
           // The end of a slide is not a tap, and a tap on an open row closes it.
-          if (slid.current || open) {
+          if (slid.current || side) {
             e.preventDefault();
             e.stopPropagation();
-            if (!slid.current) onOpenChange(false);
+            if (!slid.current) onSideChange(null);
             slid.current = false;
           }
         }}

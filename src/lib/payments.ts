@@ -41,7 +41,7 @@ export function isPaidOff(payment: Payment): boolean {
 
 export function openPayments(payments: Payment[]): Payment[] {
   return payments
-    .filter((p) => !isPaidOff(p))
+    .filter((p) => !isPaidOff(p) && !p.archivedAt)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
@@ -116,7 +116,8 @@ export function dueLabel(daysLeft: number): string {
 
 /** Overdue, or due within three days. */
 export function needsAttention(payment: Payment, dayId: string): boolean {
-  return !isPaidOff(payment) && daysBetween(dayId, payment.dueDate) <= 3;
+  if (isPaidOff(payment) || payment.archivedAt) return false;
+  return daysBetween(dayId, payment.dueDate) <= 3;
 }
 
 function dueDayOf(dayId: string): number {
@@ -176,6 +177,22 @@ export function editPayment(
       id,
       current.dueDate,
       input.dueDate
+    ),
+  };
+}
+
+export function setPaymentArchived(
+  state: CashoraState,
+  id: string,
+  archived: boolean,
+  now = new Date()
+): CashoraState {
+  return {
+    ...state,
+    payments: state.payments.map((p) =>
+      p.id === id
+        ? { ...p, archivedAt: archived ? now.toISOString() : undefined }
+        : p
     ),
   };
 }

@@ -1,45 +1,15 @@
 "use client";
 
 import { RingProgress } from "@/components/ui/RingProgress";
-import { SwipeRow } from "@/components/ui/SwipeRow";
+import {
+  ArchiveIcon,
+  iconProps,
+  RestoreIcon,
+  TrashIcon,
+} from "@/components/ui/ActionIcons";
+import { SwipeRow, type SwipeSide } from "@/components/ui/SwipeRow";
 import type { Goal } from "@/lib/types";
 import { formatPeso, goalPercent, savingsPace } from "@/lib/utils";
-
-const iconProps = {
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
-
-function ArchiveIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4" />
-    </svg>
-  );
-}
-
-function RestoreIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 5" />
-    </svg>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />
-    </svg>
-  );
-}
 
 /** One short line about timing for a goal. */
 export function goalStatus(goal: Goal): string {
@@ -56,7 +26,7 @@ export function goalStatus(goal: Goal): string {
 
 export function GoalRow({
   goal,
-  swiped,
+  side,
   onSwipe,
   onOpen,
   onAdd,
@@ -64,8 +34,8 @@ export function GoalRow({
   onDelete,
 }: {
   goal: Goal;
-  swiped: boolean;
-  onSwipe: (open: boolean) => void;
+  side: SwipeSide;
+  onSwipe: (side: SwipeSide) => void;
   onOpen: () => void;
   onAdd: () => void;
   onArchive: () => void;
@@ -76,9 +46,9 @@ export function GoalRow({
 
   return (
     <SwipeRow
-      open={swiped}
-      onOpenChange={onSwipe}
-      actions={[
+      side={side}
+      onSideChange={onSwipe}
+      leftActions={[
         {
           label: goal.archivedAt ? "Restore" : "Archive",
           icon: goal.archivedAt ? <RestoreIcon /> : <ArchiveIcon />,

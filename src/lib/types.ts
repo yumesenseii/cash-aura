@@ -89,6 +89,8 @@ export interface Payment {
   note?: string;
   createdAt: string;
   finishedOn?: string;
+  /** Set when the payment is put away: not due, counted or reminded. */
+  archivedAt?: string;
   records: PaymentRecord[];
 }
 
