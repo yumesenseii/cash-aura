@@ -52,6 +52,7 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 | TC30 | Payments | Undo | Paid → Undo | The payment, its due date and the logged expense go back to how they were | ☐ PASS ☐ FAIL |
 | TC31 | Payments | Calendar reminders | Add reminders to calendar on an iPhone, then add the events | Events appear on the due dates with alerts 3 days before and on the day | ☐ PASS ☐ FAIL |
 | TC32 | Goals | Swipe actions | Swipe a goal left → Archive; open Archived → swipe → Restore; swipe → Delete | Goal moves to Archived and back; Delete asks first; tapping a goal opens its details | ☐ PASS ☐ FAIL |
+| TC33 | App | Opening intro | Close the app fully and open it; then switch tabs and refresh | Intro with the Cashora avatar plays once, for about 2 seconds; tapping skips it; it does not replay on tabs or refresh | ☐ PASS ☐ FAIL |
 
 ---
 

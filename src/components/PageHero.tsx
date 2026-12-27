@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { CashoraAvatar } from "@/components/CashoraMark";
 import { AnimatedPeso } from "@/components/ui/AnimatedPeso";
 import { useCashora } from "@/context/CashoraContext";
 
@@ -80,6 +81,7 @@ export function HeroStats({ stats }: { stats: HeroStat[] }) {
 function ProfileLink() {
   const { state } = useCashora();
   const onProfile = usePathname() === "/app/profile";
+  const initial = state.prefs.name.trim()[0];
   return (
     <Link
       href="/app/profile"
@@ -89,7 +91,7 @@ function ProfileLink() {
         onProfile ? "bg-white text-[var(--color-deep)]" : "glass"
       }`}
     >
-      {(state.prefs.name.trim()[0] || "C").toUpperCase()}
+      {initial ? initial.toUpperCase() : <CashoraAvatar size={44} />}
     </Link>
   );
 }

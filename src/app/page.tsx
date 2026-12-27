@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CashoraAvatar } from "@/components/CashoraMark";
 import { SafeWallet } from "@/components/SafeWallet";
 import { COPY, PRODUCT } from "@/lib/content";
 
@@ -14,7 +15,12 @@ export default function LandingPage() {
       >
         <div className="flex flex-1 flex-col">
           <section className="hero">
-            <h1 className="text-5xl font-bold tracking-tight">{PRODUCT.name}</h1>
+            <div className="flex items-center gap-4">
+              <CashoraAvatar size={72} animated />
+              <h1 className="text-[2.75rem] font-bold tracking-tight">
+                {PRODUCT.name}
+              </h1>
+            </div>
             <p className="mt-3 text-xl font-semibold leading-snug">
               {COPY.landingHeadline}
             </p>

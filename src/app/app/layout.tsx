@@ -1,6 +1,7 @@
 "use client";
 
 import { BottomNav } from "@/components/BottomNav";
+import { Intro, useIntro } from "@/components/Intro";
 import { CashoraProvider, useCashora } from "@/context/CashoraContext";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,17 +16,20 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
 
 function Shell({ children }: { children: ReactNode }) {
   const { ready } = useCashora();
+  const intro = useIntro();
+
+  // Saved entries load behind the intro, so nothing shows half-filled.
+  return (
+    <>
+      {ready && intro.revealed && <Screen>{children}</Screen>}
+      {!intro.done && <Intro onLeave={intro.onLeave} />}
+    </>
+  );
+}
+
+function Screen({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const hideNav = pathname?.includes("/onboarding");
-
-  // Saved entries load in a blink; show the brand colour until then.
-  if (!ready) {
-    return (
-      <p className="flex min-h-[100dvh] items-center justify-center text-2xl font-bold text-white">
-        Cashora
-      </p>
-    );
-  }
 
   return (
     <div

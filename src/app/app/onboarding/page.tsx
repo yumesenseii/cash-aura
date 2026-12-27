@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCashora } from "@/context/CashoraContext";
-import { SafeWallet } from "@/components/SafeWallet";
+import { CashoraAvatar } from "@/components/CashoraMark";
 import { PRODUCT } from "@/lib/content";
 import { parsePeso } from "@/lib/utils";
 
@@ -73,7 +73,9 @@ export default function OnboardingPage() {
           <p className="mb-6 mt-6 text-sm italic text-[var(--color-brown)]">
             {PRODUCT.empathyTagalog}
           </p>
-          <SafeWallet amount={500} label="Safe to Spend" note="Example" />
+          <div className="flex flex-1 items-center justify-center py-4">
+            <CashoraAvatar size={216} animated />
+          </div>
           <p className="mt-auto pt-10 text-sm text-[var(--color-deep)]/75">
             {PRODUCT.sticky}
           </p>
