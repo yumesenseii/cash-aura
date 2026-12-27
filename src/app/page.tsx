@@ -14,7 +14,7 @@ export default function LandingPage() {
         }}
       >
         <div className="flex flex-1 flex-col">
-          <section className="hero">
+          <section>
             <div className="flex items-center gap-4">
               <CashoraAvatar size={72} animated />
               <h1 className="text-[2.75rem] font-bold tracking-tight">
@@ -24,7 +24,9 @@ export default function LandingPage() {
             <p className="mt-3 text-xl font-semibold leading-snug">
               {COPY.landingHeadline}
             </p>
-            <p className="mb-6 mt-3 text-white/85">{COPY.landingBody}</p>
+            <p className="mb-6 mt-3 text-[var(--color-deep)]/75">
+              {COPY.landingBody}
+            </p>
             <SafeWallet amount={1270} label="Safe to Spend" note="Example" />
           </section>
 

@@ -71,7 +71,7 @@ export function Intro({ onLeave }: { onLeave: () => void }) {
       <span className="intro-name mt-7 text-4xl font-bold tracking-tight">
         {PRODUCT.name}
       </span>
-      <span className="intro-line mt-1 text-base text-white/90">
+      <span className="intro-line mt-1 text-base text-[var(--color-deep)]/75">
         {COPY.landingHeadline}
       </span>
     </button>

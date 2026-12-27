@@ -2,12 +2,13 @@
   "name": "Cashora",
   "short_name": "Cashora",
   "description": "Your everyday cash, made visible. Track physical cash, Safe to Spend, and savings.",
+  "id": "/app",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0C2C4D",
-  "theme_color": "#0C2C4D",
+  "background_color": "#F4F7FA",
+  "theme_color": "#F4F7FA",
   "lang": "en",
   "icons": [
     {

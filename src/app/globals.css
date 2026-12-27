@@ -9,12 +9,12 @@
   --color-cream: #f8f3ed;
   --color-off: #ffffff;
   --color-mist: #e4eef8;
-  --background: var(--color-cream);
+  --background: var(--page);
   --foreground: var(--color-deep);
   --shadow-soft:
     0 1px 2px rgba(20, 63, 102, 0.06), 0 6px 18px rgba(20, 63, 102, 0.06);
   --shadow-lift: 0 14px 36px rgba(20, 63, 102, 0.18);
-  --navy: #0c2c4d; /* top of the header, behind the clock */
+  --page: #f4f7fa; /* the page, and behind the clock */
   --grad-blue: linear-gradient(135deg, #2470ab, #143f66);
   --grad-brown: linear-gradient(135deg, #a0633a, #6f3f1f);
   --grad-hero: var(--grad-blue);
@@ -52,7 +52,7 @@ html {
 /* The phone paints the area behind the clock with this colour. */
 html,
 body {
-  background: var(--navy);
+  background: var(--page);
 }
 
 body {
@@ -77,7 +77,7 @@ textarea {
 .app-plain {
   position: relative;
   overflow-x: clip;
-  background: linear-gradient(#f8f2eb, #e9f1f8);
+  background: var(--page);
 }
 
 /* Keeps the clock readable when the page scrolls under it. */
@@ -86,56 +86,60 @@ textarea {
   z-index: 50;
   inset: 0 0 auto;
   height: env(safe-area-inset-top);
-  background: var(--navy);
+  background: var(--page);
 }
 
-/* The blue-to-brown header. Its background reaches the screen edges. */
-.hero {
-  position: relative;
-  padding-bottom: 1.75rem;
-  margin-bottom: 1.25rem;
+/* The one gradient on each screen: the card with its main number. */
+.summary-card {
+  background: linear-gradient(120deg, #123b60, #1f5f95 70%, #2a73ad);
+  box-shadow: 0 10px 24px rgba(18, 59, 96, 0.2);
   color: #fff;
 }
 
-.hero::before,
-.hero::after {
+.switch {
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  cursor: pointer;
+  appearance: none;
+  border-radius: 1rem;
+  background: #b9c8d6;
+  transition: background-color 220ms ease;
+}
+
+.switch::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  top: -12rem;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  margin-left: -50vw;
-  border-radius: 0 0 2rem 2rem;
+  inset: 0.2rem auto 0.2rem 0.2rem;
+  width: 1.6rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 260ms var(--ease);
 }
 
-.hero::before {
-  background: linear-gradient(var(--navy) 12rem, #1c5a8c 82%, #2a6da5);
-  box-shadow: 0 12px 30px rgba(12, 44, 77, 0.22);
+.switch:checked {
+  background: #2470ab;
 }
 
-.hero::after {
-  background:
-    radial-gradient(70% 55% at 100% 100%, #985a31, transparent),
-    radial-gradient(60% 40% at 0% 75%, rgba(84, 158, 215, 0.45), transparent);
-  /* Fades in below the clock, so no line shows under it. */
-  mask-image: linear-gradient(transparent 12rem, #000 19rem);
-  animation: glow 9s ease-in-out infinite alternate;
+.switch:checked::before {
+  transform: translateX(1.25rem);
 }
 
-@keyframes glow {
+.switch:disabled {
+  opacity: 0.55;
+}
+
+.bar-up {
+  transform-origin: 50% 100%;
+  animation: bar-up 700ms var(--ease) backwards;
+}
+
+@keyframes bar-up {
   from {
-    opacity: 0.65;
+    transform: scaleY(0);
   }
-  to {
-    opacity: 1;
-  }
-}
-
-.glass {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.12);
 }
 
 .surface-card {
@@ -395,7 +399,7 @@ input[type="time"].field {
   justify-content: center;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #fffdf9, #f3e5d5);
-  box-shadow: 0 10px 28px rgba(6, 22, 40, 0.28);
+  box-shadow: 0 4px 14px rgba(18, 59, 96, 0.16);
 }
 
 .intro {
@@ -409,11 +413,8 @@ input[type="time"].field {
   align-items: center;
   justify-content: center;
   padding: 1.5rem 1.5rem 3.5rem;
-  background:
-    radial-gradient(75% 45% at 100% 100%, #985a31, transparent),
-    radial-gradient(70% 40% at 0% 80%, rgba(84, 158, 215, 0.5), transparent),
-    linear-gradient(var(--navy) 10%, #1c5a8c 80%, #2a6da5);
-  color: #fff;
+  background: var(--page);
+  color: var(--color-deep);
   animation: intro-out 420ms ease-in 2000ms both;
 }
 

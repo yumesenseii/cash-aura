@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Cashora",
   },
   formatDetection: {
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0C2C4D",
+  themeColor: "#F4F7FA",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

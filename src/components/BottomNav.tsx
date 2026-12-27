@@ -106,13 +106,13 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 rounded-t-3xl bg-white/95 shadow-[0_-6px_24px_rgba(12,44,77,0.1)] backdrop-blur-lg"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#dde6ee] bg-white"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      <ul className="relative mx-auto flex max-w-md items-stretch px-2 pt-2">
+      <ul className="relative mx-auto flex max-w-md items-stretch px-2">
         <li
           aria-hidden
-          className="nav-pill pointer-events-none absolute bottom-0 left-2 top-2 rounded-2xl p-0.5"
+          className="nav-pill pointer-events-none absolute -top-px left-2 flex h-[3px] justify-center"
           style={{
             width: "calc((100% - 1rem) / 5)",
             transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`,
@@ -120,8 +120,8 @@ export function BottomNav() {
           }}
         >
           <span
-            className="block h-full rounded-2xl"
-            style={{ background: "var(--grad-blue)" }}
+            className="h-full w-10 rounded-b-full"
+            style={{ background: "#2470ab" }}
           />
         </li>
         {NAV.map((item) => {
@@ -131,8 +131,8 @@ export function BottomNav() {
             <li key={item.id} className="relative min-w-0 flex-1">
               <Link
                 href={item.href}
-                className={`flex cursor-pointer flex-col items-center gap-0.5 px-0 py-2 text-[12.5px] font-semibold ${
-                  active ? "text-white" : "text-[var(--color-deep)]/75"
+                className={`flex cursor-pointer flex-col items-center gap-0.5 px-0 pb-1.5 pt-2.5 text-[12.5px] font-semibold ${
+                  active ? "text-[#1f659c]" : "text-[var(--color-deep)]/70"
                 }`}
               >
                 <span className="relative">

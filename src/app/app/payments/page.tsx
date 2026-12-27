@@ -30,7 +30,9 @@ export default function PaymentsPage() {
   const [calendarError, setCalendarError] = useState("");
 
   if (!ready) {
-    return <p className="py-20 text-center text-white/85">Loading…</p>;
+    return (
+      <p className="py-20 text-center text-[var(--color-deep)]/75">Loading…</p>
+    );
   }
 
   const open = openPayments(state.payments);

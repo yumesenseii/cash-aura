@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -25,6 +26,7 @@ import {
   removePayment,
   undoPaid,
 } from "@/lib/payments";
+import { shareDuePayments } from "@/lib/reminders";
 import {
   getServerState,
   getState,
@@ -128,6 +130,10 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
   const state = loaded ?? EMPTY_STATE;
   const dayId = useDayId();
   const persist = updateState;
+
+  useEffect(() => {
+    if (ready) void shareDuePayments(state.payments);
+  }, [ready, state.payments]);
 
   const completeOnboarding: CashoraContextValue["completeOnboarding"] =
     useCallback(

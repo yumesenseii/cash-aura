@@ -6,7 +6,7 @@ export const PRODUCT = {
   empathyTagalog: "Wait, saan napunta yung ₱500?",
   about:
     "Cashora makes physical cash easier to understand and control. Track what you spend, what you save, and what's safe to spend today.",
-  privacy: "Your cash log stays on this iPhone. No account required.",
+  privacy: "Your cash log stays on this device. No account required.",
   disclaimer: "Cashora is not a bank, wallet, or financial institution.",
   safariNote: "Works best in Safari",
 } as const;
@@ -103,11 +103,11 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Will Cashora remind me about payments?",
-    a: "It shows what is due when you open the app. For an alert on your phone, tap Add reminders to calendar in Payments. Do it again after you add or change a payment.",
+    a: "Yes. The daily 8 AM reminder names a payment that is due within 3 days. You can also tap Add reminders to calendar in Payments. Do it again after you add or change a payment.",
   },
   {
     q: "Where is my data stored?",
-    a: "On this device only. Your cash log stays on this iPhone unless you clear it.",
+    a: "Your cash log, goals and payments stay on this device only. If you turn on the daily reminder, Cashora also keeps this device's notification address online so it can reach you. Turning it off deletes that.",
   },
   {
     q: "What is Savings First?",
@@ -115,7 +115,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "What is Daily Cash Check?",
-    a: "An in-app evening reminder to log anything you forgot. No iOS web push required.",
+    a: "A card on Home each evening that asks if you logged everything. It shows when you open the app.",
   },
 ] as const;
 

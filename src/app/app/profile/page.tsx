@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
+import { DailyReminderCard } from "@/components/DailyReminderCard";
+import { Modal } from "@/components/Modal";
 import { PageHero } from "@/components/PageHero";
-import { Surface } from "@/components/ui/Surface";
+import { SectionHead, Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY, FAQ_ITEMS, PRODUCT } from "@/lib/content";
+import { turnOffReminder } from "@/lib/reminders";
+import type { UserPrefs } from "@/lib/types";
 import {
   dayStreak,
   formatLongDate,
@@ -18,66 +21,37 @@ import {
   todayId,
 } from "@/lib/utils";
 
-const inputClass = "field";
+type Rhythm = NonNullable<UserPrefs["allowanceRhythm"]>;
 
-function sanitizeCashInput(raw: string) {
-  const cleaned = raw.replace(/[^0-9.]/g, "");
-  const [whole, ...rest] = cleaned.split(".");
-  if (rest.length === 0) return whole;
-  return `${whole}.${rest.join("").replace(/\./g, "")}`;
-}
+const RHYTHMS: Record<Rhythm, string> = {
+  daily: "Daily baon",
+  weekly: "Weekly allowance",
+  irregular: "Irregular cash",
+};
+
+const SHEETS = {
+  details: "Edit your details",
+  install: "Add to Home Screen",
+  faq: "Questions",
+  privacy: "Your data",
+  about: "About Cashora",
+} as const;
 
 export default function ProfilePage() {
-  const { state, updatePrefs, resetAll, setDefaultStartingCash, today } =
-    useCashora();
+  const { state, updatePrefs, resetAll, today } = useCashora();
   const router = useRouter();
   const { prefs } = state;
   const { dayId } = today;
-  const name = prefs.name?.trim() || "";
+  const name = prefs.name.trim();
   const life = lifetimeStats(state.transactions, state.days);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const canonicalStarting =
-    today.hasDay && today.starting > 0
-      ? today.starting
-      : prefs.defaultStartingCash > 0
-        ? prefs.defaultStartingCash
-        : 500;
-
-  // Null means untouched, so the field keeps showing the current amount.
-  const [startingDraft, setStartingDraft] = useState<string | null>(null);
-  const startingChanged =
-    startingDraft !== null && parsePeso(startingDraft) !== canonicalStarting;
-  const [startingError, setStartingError] = useState("");
-
-  function saveStartingCash() {
-    if (!startingChanged) {
-      setStartingDraft(null);
-      return;
-    }
-    const amount = parsePeso(startingDraft ?? "");
-    if (amount === null) {
-      setStartingError("Enter an amount greater than 0.");
-      return;
-    }
-    const committed = roundCents(today.spent + today.saved);
-    if (today.hasDay && amount < committed) {
-      setStartingError(
-        `You already logged ${formatPeso(committed)} in spending and savings today. Enter that or more, or fix those entries in History.`,
-      );
-      return;
-    }
-    setStartingError("");
-    setStartingDraft(null);
-    setDefaultStartingCash(amount);
-  }
+  const [sheet, setSheet] = useState<keyof typeof SHEETS | null>(null);
+  const startingCash = today.hasDay
+    ? today.starting
+    : prefs.defaultStartingCash || 500;
 
   const habits = useMemo(() => {
     const streak = dayStreak(state.days, dayId);
 
-    const activeGoals = state.goals.filter(
-      (g) => g.currentSaved < g.targetAmount,
-    ).length;
     const flow = life.spent + life.saved;
     const saveRatio = flow > 0 ? Math.round((life.saved / flow) * 100) : 0;
 
@@ -95,26 +69,11 @@ export default function ProfilePage() {
 
     return {
       streak,
-      activeGoals,
       saveRatio,
       monthSaved,
       trackingSince: oldest?.date,
     };
-  }, [
-    dayId,
-    state.days,
-    state.goals,
-    state.transactions,
-    life.spent,
-    life.saved,
-  ]);
-
-  const allowanceLabel =
-    prefs.allowanceRhythm === "weekly"
-      ? "Weekly allowance"
-      : prefs.allowanceRhythm === "irregular"
-        ? "Irregular cash"
-        : "Daily baon";
+  }, [dayId, state.days, state.transactions, life.spent, life.saved]);
 
   function exportData() {
     const blob = new Blob([JSON.stringify(state, null, 2)], {
@@ -128,15 +87,29 @@ export default function ProfilePage() {
     URL.revokeObjectURL(url);
   }
 
+  function confirmReset() {
+    const sure =
+      window.confirm(
+        "Reset Cashora on this device?\n\nYour name, cash logs, goals and payments will be deleted. This cannot be undone.",
+      ) &&
+      window.confirm(
+        "Final confirm: permanently erase all Cashora data on this device?",
+      );
+    if (!sure) return;
+    turnOffReminder().catch(() => {});
+    resetAll();
+    router.replace("/app/onboarding");
+  }
+
   return (
     <div>
       <PageHero
         title={name || "Profile"}
-        sub={`${allowanceLabel}${
+        sub={
           habits.trackingSince
-            ? `, since ${formatLongDate(habits.trackingSince)}`
-            : ""
-        }`}
+            ? `Tracking since ${formatLongDate(habits.trackingSince)}`
+            : "Your details and settings"
+        }
         stats={[
           {
             label: "Streak",
@@ -148,331 +121,333 @@ export default function ProfilePage() {
       />
 
       <div className="stagger space-y-4">
-        <Surface>
-          <SectionTitle>Your habits</SectionTitle>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <StatTile label="Save ratio" value={`${habits.saveRatio}%`} />
-            <StatTile
-              label="Saved this month"
-              value={formatPeso(habits.monthSaved)}
-            />
-            <StatTile
-              label="Lifetime spent"
-              value={formatPeso(life.spent)}
-              accent="brown"
-            />
-            <StatTile label="Lifetime saved" value={formatPeso(life.saved)} />
-          </div>
-        </Surface>
+        <DailyReminderCard />
 
-        <Surface className="space-y-4 p-5">
-          <SectionTitle>Personal</SectionTitle>
-          <FieldLabel label="Display name">
-            <input
-              value={prefs.name}
-              onChange={(e) => updatePrefs({ name: e.target.value })}
-              className={inputClass}
-              placeholder="Your name"
+        <Surface className="px-5 pt-5">
+          <SectionHead title="Your details" />
+          <Rows>
+            <Row
+              label="Name"
+              value={name || "Add your name"}
+              onClick={() => setSheet("details")}
             />
-          </FieldLabel>
-          <FieldLabel label="Allowance rhythm">
-            <select
-              value={prefs.allowanceRhythm || "daily"}
-              onChange={(e) =>
-                updatePrefs({
-                  allowanceRhythm: e.target.value as
-                    | "daily"
-                    | "weekly"
-                    | "irregular",
-                })
+            <Row
+              label="Allowance"
+              value={RHYTHMS[prefs.allowanceRhythm ?? "daily"]}
+              onClick={() => setSheet("details")}
+            />
+            <Row
+              label={
+                today.hasDay ? "Starting cash today" : "Usual starting cash"
               }
-              className={`${inputClass} cursor-pointer`}
-            >
-              <option value="daily">Daily baon</option>
-              <option value="weekly">Weekly allowance</option>
-              <option value="irregular">Irregular cash</option>
-            </select>
-          </FieldLabel>
-        </Surface>
-
-        <Surface className="space-y-4 p-5">
-          <SectionTitle>Cash defaults</SectionTitle>
-          <FieldLabel
-            label="Starting cash (₱)"
-            hint={
-              today.hasDay
-                ? "Updates Home for today, and is saved as your default for new days"
-                : "Saved as your default for new days"
-            }
-          >
-            <input
-              inputMode="decimal"
-              type="text"
-              autoComplete="off"
-              value={startingDraft ?? String(canonicalStarting)}
-              onChange={(e) => {
-                setStartingDraft(sanitizeCashInput(e.target.value));
-                if (startingError) setStartingError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") saveStartingCash();
-              }}
-              aria-invalid={Boolean(startingError)}
-              className={inputClass}
+              value={formatPeso(startingCash)}
+              onClick={() => setSheet("details")}
             />
-          </FieldLabel>
-          {startingError ? (
-            <p role="alert" className="text-sm text-red-700">
-              {startingError}
-            </p>
-          ) : null}
-          {startingChanged && (
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setStartingDraft(null);
-                  setStartingError("");
-                }}
-                className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2.5 text-sm font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={saveStartingCash}
-                className="btn-save flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold text-white"
-              >
-                Save
-              </button>
-            </div>
-          )}
-          <p className="rounded-xl bg-[var(--color-mist)]/50 px-3 py-2 text-[13px] text-[var(--color-deep)]/75">
-            Currency stays Philippine Peso (₱). Cashora tracks physical cash —
-            not a wallet or bank. You can also edit today&apos;s start from Home
-            → Edit start.
-          </p>
+          </Rows>
         </Surface>
 
-        <Surface className="space-y-4 p-5">
-          <SectionTitle>Reminders</SectionTitle>
-          <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-mist)]/50 px-3 py-3">
-            <div>
-              <p className="text-sm font-medium text-[var(--color-deep)]">
-                Daily Cash Check
-              </p>
-              <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
-                Shows on Home each evening when you open the app
-              </p>
-            </div>
+        <Surface>
+          <SectionHead title="Evening cash check" />
+          <label className="flex cursor-pointer items-center justify-between gap-4">
+            <span className="text-sm text-[var(--color-deep)]/75">
+              A card on Home that asks if you logged everything.
+            </span>
             <input
               type="checkbox"
+              role="switch"
+              className="switch"
               checked={prefs.dailyCheckEnabled}
               onChange={(e) =>
                 updatePrefs({ dailyCheckEnabled: e.target.checked })
               }
-              className="h-5 w-5 cursor-pointer accent-[var(--color-deep)]"
             />
           </label>
-          <FieldLabel label="Reminder time">
-            <input
-              type="time"
-              value={prefs.dailyCheckTime}
-              onChange={(e) => updatePrefs({ dailyCheckTime: e.target.value })}
-              className={`${inputClass} cursor-pointer`}
-            />
-          </FieldLabel>
+          {prefs.dailyCheckEnabled && (
+            <label className="mt-4 flex items-center justify-between gap-4">
+              <span className="font-medium">Show it from</span>
+              <input
+                type="time"
+                value={prefs.dailyCheckTime}
+                onChange={(e) =>
+                  e.target.value &&
+                  updatePrefs({ dailyCheckTime: e.target.value })
+                }
+                className="field !w-36 cursor-pointer"
+              />
+            </label>
+          )}
         </Surface>
 
-        <Surface className="p-5">
-          <SectionTitle>Install on iPhone</SectionTitle>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-            Add Cashora to your Home Screen so it feels like an app.{" "}
-            {PRODUCT.safariNote}.
-          </p>
-          <ol className="mt-4 space-y-2.5">
+        <Surface className="px-5 pt-5">
+          <SectionHead title="Your totals" />
+          <Rows>
+            <Row
+              label="Saved this month"
+              value={formatPeso(habits.monthSaved)}
+            />
+            <Row
+              label="Saved since you started"
+              value={formatPeso(life.saved)}
+            />
+            <Row
+              label="Spent since you started"
+              value={formatPeso(life.spent)}
+            />
+            <Row
+              label="Saved out of cash used"
+              value={`${habits.saveRatio}%`}
+            />
+          </Rows>
+        </Surface>
+
+        <Surface className="px-5 pt-5">
+          <SectionHead title="Help and data" />
+          <Rows>
+            <Row label="Export a backup" onClick={exportData} />
+            <Row label="Your data" onClick={() => setSheet("privacy")} />
+            <Row label="Questions" onClick={() => setSheet("faq")} />
+            <Row
+              label="Add to Home Screen"
+              onClick={() => setSheet("install")}
+            />
+            <Row label="About Cashora" onClick={() => setSheet("about")} />
+          </Rows>
+        </Surface>
+
+        <button
+          type="button"
+          onClick={confirmReset}
+          className="min-h-12 w-full cursor-pointer rounded-2xl bg-white font-semibold text-red-700"
+        >
+          Reset all data
+        </button>
+
+        <p className="text-center text-[13px] text-[var(--color-deep)]/75">
+          {PRODUCT.sticky}
+        </p>
+      </div>
+
+      <Modal
+        open={sheet !== null}
+        title={sheet ? SHEETS[sheet] : ""}
+        onClose={() => setSheet(null)}
+      >
+        {sheet === "details" && (
+          <DetailsForm
+            startingCash={startingCash}
+            onDone={() => setSheet(null)}
+          />
+        )}
+        {sheet === "install" && (
+          <ol className="space-y-3">
             {COPY.installSteps.map((step, i) => (
-              <li key={step} className="flex gap-3 text-sm">
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold text-white"
-                  style={{ background: "var(--grad-hero)" }}
-                >
+              <li key={step} className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[image:var(--grad-blue)] text-sm font-bold text-white">
                   {i + 1}
                 </span>
-                <span className="pt-1 text-[var(--color-deep)]">{step}</span>
+                {step}
               </li>
             ))}
           </ol>
-          <Link
-            href="/"
-            className="mt-4 inline-flex cursor-pointer text-sm font-semibold text-[var(--color-deep)] underline-offset-2 hover:underline"
-          >
-            Open landing page
-          </Link>
-        </Surface>
-
-        <Surface className="p-5">
-          <SectionTitle>Help</SectionTitle>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-            {COPY.faqTitle}
-          </p>
-          <ul className="mt-3 space-y-2">
-            {FAQ_ITEMS.map((item, i) => {
-              const open = openFaq === i;
-              return (
-                <li
-                  key={item.q}
-                  className="overflow-hidden rounded-2xl bg-[var(--color-mist)]/45"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left"
-                  >
-                    <span className="text-sm font-semibold text-[var(--color-deep)]">
-                      {item.q}
-                    </span>
-                    <span className="text-[var(--color-deep)]/75">
-                      {open ? "−" : "+"}
-                    </span>
-                  </button>
-                  {open && (
-                    <p className="border-t border-[var(--color-deep)]/8 px-3 pb-3 pt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
-                      {item.a}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Surface>
-
-        <Surface className="p-5">
-          <SectionTitle>Data & privacy</SectionTitle>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
-            {PRODUCT.privacy}
-          </p>
-          <p className="mt-3 rounded-xl bg-[var(--color-mist)]/55 px-3 py-2 text-sm text-[var(--color-deep)]/75">
-            Your name, cash logs, and goals stay on <strong>this device</strong>{" "}
-            until you tap Reset. They are not wiped by normal use or redeploys
-            of the same app URL.
-          </p>
-          <ul className="mt-3 space-y-1.5 text-sm text-[var(--color-deep)]/75">
-            <li>• Days, transactions, goals, and preferences</li>
-            <li>• Stored in this browser / Home Screen app only</li>
-            <li>• No account, no cloud sync in this MVP</li>
-          </ul>
-          <p className="mt-3 text-[13px] text-[var(--color-deep)]/75">
-            {PRODUCT.disclaimer}
-          </p>
-          <button
-            type="button"
-            onClick={exportData}
-            className="btn-save mt-4 min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold text-white"
-          >
-            Export backup (JSON)
-          </button>
-        </Surface>
-
-        <Surface className="p-5">
-          <SectionTitle>About Cashora</SectionTitle>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
-            {PRODUCT.about}
-          </p>
-          <p className="mt-3 text-sm italic text-[var(--color-deep)]/75">
-            {PRODUCT.sticky}
-          </p>
-          <p className="mt-2 text-[13px] text-[var(--color-deep)]/75">
-            {PRODUCT.tagline}
-          </p>
-        </Surface>
-
-        <Surface className="border border-red-200/80 p-5">
-          <h2 className="text-lg font-semibold text-red-800">Start over</h2>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-            Clears all cash logs, goals, and preferences on this device. This
-            cannot be undone — export a backup first if you need it.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              const first = window.confirm(
-                "Reset Cashora on this device?\n\nYour name, cash logs, and goals will be deleted. This cannot be undone.",
-              );
-              if (!first) return;
-              const second = window.confirm(
-                "Final confirm: permanently erase all Cashora data on this device?",
-              );
-              if (!second) return;
-              resetAll();
-              router.replace("/app/onboarding");
-            }}
-            className="mt-4 min-h-12 w-full cursor-pointer rounded-xl border-[1.5px] border-red-700 text-sm font-semibold text-red-700"
-          >
-            Reset all data
-          </button>
-        </Surface>
-
-        <p className="pb-4 text-center text-[13px] text-[var(--color-deep)]/75">
-          Cashora v0.1.0 · Not a wallet. Not a bank.
-        </p>
-      </div>
+        )}
+        {sheet === "faq" && (
+          <div className="divide-y divide-[var(--color-mist)]">
+            {FAQ_ITEMS.map((item) => (
+              <details key={item.q} className="group py-3">
+                <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-medium">
+                  {item.q}
+                  <span aria-hidden className="text-xl group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="pt-2 text-sm leading-relaxed text-[var(--color-deep)]/80">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        )}
+        {sheet === "privacy" && (
+          <div className="space-y-3 text-[15px] leading-relaxed">
+            <p>
+              Your name, cash logs, goals and payments stay on{" "}
+              <strong>this device</strong>. There is no account and nothing is
+              synced.
+            </p>
+            <p>
+              If you turn on the morning reminder, Cashora also stores this
+              device&apos;s notification address online so it can reach you.
+              Turning it off deletes that.
+            </p>
+            <p>
+              Deleting the app or clearing your browser&apos;s data erases your
+              entries, so export a backup first.
+            </p>
+          </div>
+        )}
+        {sheet === "about" && (
+          <div className="space-y-3 text-[15px] leading-relaxed">
+            <p>{PRODUCT.about}</p>
+            <p>{PRODUCT.disclaimer}</p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
 
-function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="text-lg font-semibold leading-snug">{children}</h2>;
-}
-
-function FieldLabel({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
+function Rows({ children }: { children: ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
-        {label}
-      </span>
+    <div className="divide-y divide-[var(--color-mist)] border-t border-[var(--color-mist)]">
       {children}
-      {hint && (
-        <span className="mt-1 block text-[13px] text-[var(--color-deep)]/75">
-          {hint}
-        </span>
-      )}
-    </label>
+    </div>
   );
 }
 
-function StatTile({
+/** A settings line. It only looks tappable when it does something. */
+function Row({
   label,
   value,
-  hint,
-  accent,
+  onClick,
 }: {
   label: string;
-  value: string;
-  hint?: string;
-  accent?: "brown" | "deep";
+  value?: string;
+  onClick?: () => void;
 }) {
-  const valueClass =
-    accent === "brown"
-      ? "text-[var(--color-brown)]"
-      : "text-[var(--color-deep)]";
+  const content = (
+    <>
+      <span className="shrink-0">{label}</span>
+      <span className="flex min-w-0 items-center gap-2">
+        {value && (
+          <span
+            className={`truncate tabular-nums ${
+              onClick ? "text-[var(--color-deep)]/75" : "font-semibold"
+            }`}
+          >
+            {value}
+          </span>
+        )}
+        {onClick && (
+          <svg
+            width="8"
+            height="14"
+            viewBox="0 0 8 14"
+            fill="none"
+            stroke="#7d95a9"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0"
+            aria-hidden
+          >
+            <path d="M1 1l6 6-6 6" />
+          </svg>
+        )}
+      </span>
+    </>
+  );
+  const className =
+    "flex min-h-[3.25rem] w-full items-center justify-between gap-4 py-2 text-left text-[15px]";
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${className} cursor-pointer`}
+    >
+      {content}
+    </button>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
+
+function DetailsForm({
+  startingCash,
+  onDone,
+}: {
+  startingCash: number;
+  onDone: () => void;
+}) {
+  const { state, today, updatePrefs, setDefaultStartingCash } = useCashora();
+  const [name, setName] = useState(state.prefs.name);
+  const [rhythm, setRhythm] = useState<Rhythm>(
+    state.prefs.allowanceRhythm ?? "daily",
+  );
+  const [cash, setCash] = useState(String(startingCash));
+  const [error, setError] = useState("");
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const amount = parsePeso(cash);
+    if (amount === null) return setError("Enter an amount greater than 0.");
+    const committed = roundCents(today.spent + today.saved);
+    if (amount !== startingCash && today.hasDay && amount < committed) {
+      return setError(
+        `You already logged ${formatPeso(committed)} in spending and savings today. Enter that or more, or fix those entries in History.`,
+      );
+    }
+    updatePrefs({ name: name.trim(), allowanceRhythm: rhythm });
+    if (amount !== startingCash) setDefaultStartingCash(amount);
+    onDone();
+  }
+
+  const label = "mb-1 block text-sm font-medium";
   return (
-    <div className="rounded-xl bg-[var(--color-mist)]/60 px-4 py-3">
-      <p className="text-[13px] text-[var(--color-deep)]/75">{label}</p>
-      <p className={`mt-0.5 text-lg font-bold tabular-nums ${valueClass}`}>
-        {value}
-      </p>
-      {hint && (
-        <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">{hint}</p>
+    <form
+      onSubmit={handleSubmit}
+      onChange={() => setError("")}
+      className="space-y-4"
+      noValidate
+    >
+      <label className="block">
+        <span className={label}>Display name</span>
+        <input
+          className="field"
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your name"
+        />
+      </label>
+      <label className="block">
+        <span className={label}>Allowance rhythm</span>
+        <select
+          className="field cursor-pointer"
+          value={rhythm}
+          onChange={(e) => setRhythm(e.target.value as Rhythm)}
+        >
+          {Object.entries(RHYTHMS).map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className={label}>Starting cash (₱)</span>
+        <input
+          className="field"
+          inputMode="decimal"
+          value={cash}
+          onChange={(e) => setCash(e.target.value)}
+        />
+        <span className="mt-1 block text-[13px] text-[var(--color-deep)]/75">
+          {today.hasDay
+            ? "Updates today, and is saved for new days"
+            : "Saved for new days"}
+        </span>
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
       )}
-    </div>
+      <button
+        type="submit"
+        className="btn-save min-h-12 w-full cursor-pointer rounded-xl font-semibold text-white"
+      >
+        Save
+      </button>
+    </form>
   );
 }

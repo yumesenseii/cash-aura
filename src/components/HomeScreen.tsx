@@ -113,14 +113,14 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => setExpenseOpen(true)}
-                className="min-h-13 cursor-pointer rounded-2xl bg-white font-semibold text-[var(--color-brown)]"
+                className="btn-expense min-h-13 cursor-pointer rounded-2xl font-semibold text-white"
               >
                 {COPY.addExpense}
               </button>
               <button
                 type="button"
                 onClick={() => setSavingsOpen(true)}
-                className="glass min-h-13 cursor-pointer rounded-2xl font-semibold"
+                className="btn-save min-h-13 cursor-pointer rounded-2xl font-semibold text-white"
               >
                 {COPY.addSavings}
               </button>
@@ -136,7 +136,7 @@ export function HomeScreen() {
             <button
               type="button"
               onClick={() => setStartingOpen(true)}
-              className="min-h-13 w-full cursor-pointer rounded-2xl bg-white font-semibold text-[var(--color-brown)]"
+              className="btn-expense min-h-13 w-full cursor-pointer rounded-2xl font-semibold text-white"
             >
               {COPY.setStartingCash}
             </button>

@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CashoraAvatar } from "@/components/CashoraMark";
 import { AnimatedPeso } from "@/components/ui/AnimatedPeso";
+import { Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 
 export type HeroStat = { label: string; value: string };
 
-/** The header every screen shares: title, main number, then three details. */
+/** The top every screen shares: title, then its main number and details. */
 export function PageHero({
   title,
   sub,
@@ -30,43 +31,60 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <header className="hero space-y-4">
+    <header className="mb-5 space-y-5">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight">
+          <h1 className="truncate text-[1.65rem] font-bold leading-tight tracking-tight">
             {title}
           </h1>
-          {sub && <p className="text-sm text-white/85">{sub}</p>}
+          {sub && <p className="text-sm text-[var(--color-deep)]/75">{sub}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {action}
           <ProfileLink />
         </div>
       </div>
-      {amount !== undefined && (
-        <div>
+      {children}
+      {amount !== undefined ? (
+        <section className="summary-card fade-up rounded-2xl p-5">
           <p className="text-sm text-white/90">{label}</p>
-          <p className="text-[2.75rem] font-bold leading-tight tracking-tight tabular-nums">
+          <p className="text-[2.6rem] font-bold leading-tight tracking-tight tabular-nums">
             <AnimatedPeso amount={amount} />
           </p>
           {note && <p className="text-sm text-white/90">{note}</p>}
-        </div>
+          {stats && (
+            <Stats
+              stats={stats}
+              className="mt-4 border-t border-white/25 pt-4"
+              labelClass="text-white/90"
+            />
+          )}
+        </section>
+      ) : (
+        stats && (
+          <Surface>
+            <Stats stats={stats} labelClass="text-[var(--color-deep)]/75" />
+          </Surface>
+        )
       )}
-      {children}
-      {stats && <HeroStats stats={stats} />}
     </header>
   );
 }
 
-export function HeroStats({ stats }: { stats: HeroStat[] }) {
+function Stats({
+  stats,
+  className = "",
+  labelClass,
+}: {
+  stats: HeroStat[];
+  className?: string;
+  labelClass: string;
+}) {
   return (
-    <dl className="glass grid grid-cols-3 rounded-2xl py-3">
-      {stats.map((stat, i) => (
-        <div
-          key={stat.label}
-          className={`min-w-0 px-3 ${i ? "border-l border-white/20" : ""}`}
-        >
-          <dt className="text-[13px] leading-snug text-white/90">
+    <dl className={`grid grid-cols-3 gap-3 ${className}`}>
+      {stats.map((stat) => (
+        <div key={stat.label} className="min-w-0">
+          <dt className={`text-[13px] leading-snug ${labelClass}`}>
             {stat.label}
           </dt>
           <dd className="text-[17px] font-semibold tabular-nums">
@@ -88,14 +106,14 @@ function ProfileLink() {
       aria-label="Profile"
       aria-current={onProfile ? "page" : undefined}
       className={`flex h-11 w-11 items-center justify-center rounded-full font-semibold ${
-        onProfile ? "bg-white text-[var(--color-deep)]" : "glass"
-      }`}
+        initial ? "bg-[image:var(--grad-blue)] text-white" : ""
+      } ${onProfile ? "ring-2 ring-[#2470ab] ring-offset-2" : ""}`}
     >
       {initial ? initial.toUpperCase() : <CashoraAvatar size={44} />}
     </Link>
   );
 }
 
-/** Class for the white button in a header. */
+/** Class for the main button beside a page title. */
 export const heroAction =
-  "min-h-11 cursor-pointer rounded-xl bg-white px-4 text-sm font-semibold text-[var(--color-deep)]";
+  "btn-save min-h-11 cursor-pointer rounded-xl px-4 text-sm font-semibold text-white";
