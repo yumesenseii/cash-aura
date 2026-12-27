@@ -319,6 +319,12 @@ export function daysUntil(dateStr?: string): number | null {
   return diff;
 }
 
+export function goalPercent(goal: Goal): number {
+  if (goal.targetAmount <= 0) return 0;
+  const percent = (goal.currentSaved / goal.targetAmount) * 100;
+  return Math.min(100, Math.max(0, Math.floor(percent)));
+}
+
 export function savingsPace(goal: Goal): {
   remaining: number;
   perDay: number | null;

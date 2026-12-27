@@ -373,6 +373,13 @@ input[type="time"].field {
   }
 }
 
+.swipe-face {
+  touch-action: pan-y; /* up and down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 320ms var(--ease);
+}
+
 .nav-pill {
   transition: transform 420ms var(--ease), opacity 200ms ease;
 }

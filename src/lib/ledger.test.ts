@@ -75,6 +75,21 @@ describe("saving the default starting cash", () => {
   });
 });
 
+describe("archived goals", () => {
+  it("are skipped when savings name no goal", () => {
+    const goal = { targetAmount: 500, currentSaved: 0, createdAt: "" };
+    const state = {
+      ...started,
+      goals: [
+        { ...goal, id: "old", name: "Old", archivedAt: "2026-09-01" },
+        { ...goal, id: "new", name: "New" },
+      ],
+    };
+    const next = applySavings(state, { amount: 50 }, noon)!;
+    expect(next.goals.map((g) => g.currentSaved)).toEqual([0, 50]);
+  });
+});
+
 describe("cash limits", () => {
   it("warns only when an amount is over the cash left", () => {
     expect(overCashMessage(50, 50)).toBeNull();

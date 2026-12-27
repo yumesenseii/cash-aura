@@ -113,6 +113,8 @@ export interface Goal {
   targetDate?: string;
   category?: GoalCategory;
   icon?: string;
+  /** Set when the goal is put away. Its savings still count. */
+  archivedAt?: string;
 }
 
 export interface UserPrefs {

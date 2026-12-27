@@ -8,6 +8,7 @@ type RingProgressProps = {
   sublabel?: string;
   tone?: "soft" | "brown" | "deep";
   inverted?: boolean;
+  small?: boolean;
 };
 
 const TONES = {
@@ -24,6 +25,7 @@ export function RingProgress({
   sublabel,
   tone = "soft",
   inverted = false,
+  small = false,
 }: RingProgressProps) {
   const p = Math.max(0, Math.min(100, percent));
   const r = (size - stroke) / 2;
@@ -34,7 +36,7 @@ export function RingProgress({
 
   return (
     <div
-      className="relative inline-flex items-center justify-center"
+      className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90">
@@ -62,7 +64,7 @@ export function RingProgress({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
-          className={`text-lg font-bold tabular-nums ${
+          className={`${small ? "text-[12px]" : "text-lg"} font-bold tabular-nums ${
             inverted ? "text-white" : "text-[var(--color-deep)]"
           }`}
         >

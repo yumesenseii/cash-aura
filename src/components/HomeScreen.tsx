@@ -66,7 +66,7 @@ export function HomeScreen() {
     isEveningForCheck(state.prefs.dailyCheckTime) &&
     state.prefs.dailyCheckDoneOn !== today.dayId &&
     checkSnoozedOn !== today.dayId;
-  const activeGoal = state.goals[0];
+  const activeGoal = state.goals.find((g) => !g.archivedAt);
   const goalPct = activeGoal
     ? Math.min(
         100,
@@ -227,7 +227,7 @@ export function HomeScreen() {
       <AddSavingsModal
         open={savingsOpen}
         onClose={() => setSavingsOpen(false)}
-        goals={state.goals}
+        goals={state.goals.filter((g) => !g.archivedAt)}
         onSubmit={addSavings}
       />
       <StartingCashModal

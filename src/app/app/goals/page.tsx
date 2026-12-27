@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AddSavingsModal } from "@/components/AddSavingsModal";
+import { GoalRow } from "@/components/GoalRow";
 import { Modal } from "@/components/Modal";
 import { heroAction, PageHero } from "@/components/PageHero";
 import { DateField } from "@/components/ui/DateField";
@@ -19,6 +20,7 @@ import {
   formatLongDate,
   formatPeso,
   goalMilestones,
+  goalPercent,
   goalRemaining,
   monthStartId,
   savingsPace,
@@ -30,14 +32,14 @@ export default function GoalsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [savingsOpen, setSavingsOpen] = useState(false);
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  const [swipedId, setSwipedId] = useState<string | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
   const [activeGoalId, setActiveGoalId] = useState<string | undefined>();
 
   const { dayId } = today;
   const overview = useMemo(() => {
     const totalSaved = state.goals.reduce((s, g) => s + g.currentSaved, 0);
-    const active = state.goals.filter(
-      (g) => g.currentSaved < g.targetAmount,
-    ).length;
     const monthStart = monthStartId(dayId);
     const savedThisMonth = state.transactions
       .filter(
@@ -45,15 +47,60 @@ export default function GoalsPage() {
           t.type === "savings" && t.dayId >= monthStart && t.dayId <= dayId,
       )
       .reduce((s, t) => s + t.amount, 0);
-    return { totalSaved, active, savedThisMonth };
+    return { totalSaved, savedThisMonth };
   }, [dayId, state.goals, state.transactions]);
 
-  const activeGoals = state.goals.filter(
-    (g) => g.currentSaved < g.targetAmount,
-  );
-  const completedGoals = state.goals.filter(
+  const current = state.goals.filter((g) => !g.archivedAt);
+  const activeGoals = current.filter((g) => g.currentSaved < g.targetAmount);
+  const completedGoals = current.filter(
     (g) => g.currentSaved >= g.targetAmount,
   );
+  const archivedGoals = state.goals.filter((g) => g.archivedAt);
+  const opened = state.goals.find((g) => g.id === openedId);
+
+  function addTo(goal: Goal) {
+    setOpenedId(null);
+    setActiveGoalId(goal.id);
+    setSavingsOpen(true);
+  }
+
+  function toggleArchive(goal: Goal) {
+    setOpenedId(null);
+    updateGoal(goal.id, {
+      archivedAt: goal.archivedAt ? undefined : new Date().toISOString(),
+    });
+  }
+
+  function confirmDelete(goal: Goal) {
+    if (
+      window.confirm(
+        `Delete goal “${goal.name}”?\n\nIts savings entries stay in History.`,
+      )
+    ) {
+      setOpenedId(null);
+      deleteGoal(goal.id);
+    }
+  }
+
+  function renderRows(goals: Goal[]) {
+    return (
+      <ul className="divide-y divide-[var(--color-mist)] border-t border-[var(--color-mist)]">
+        {goals.map((goal) => (
+          <li key={goal.id}>
+            <GoalRow
+              goal={goal}
+              swiped={swipedId === goal.id}
+              onSwipe={(open) => setSwipedId(open ? goal.id : null)}
+              onOpen={() => setOpenedId(goal.id)}
+              onAdd={() => addTo(goal)}
+              onArchive={() => toggleArchive(goal)}
+              onDelete={() => confirmDelete(goal)}
+            />
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   function openCreateFromTemplate(t: (typeof GOAL_TEMPLATES)[number]) {
     setEditingGoal(null);
@@ -157,107 +204,102 @@ export default function GoalsPage() {
         amount={overview.totalSaved}
         stats={[
           { label: "This month", value: formatPeso(overview.savedThisMonth) },
-          { label: "Active", value: String(overview.active) },
+          { label: "Active", value: String(activeGoals.length) },
           { label: "Completed", value: String(completedGoals.length) },
         ]}
       />
 
       <div className="stagger space-y-4">
-        <section className="space-y-4">
-          {activeGoals.length === 0 ? (
-            <Surface>
+        {current.length === 0 && (
+          <Surface>
+            <SectionHead
+              title={COPY.goalsEmptyTitle}
+              sub={COPY.goalsEmptyBody}
+            />
+            <button
+              type="button"
+              onClick={openCreate}
+              className="btn-save min-h-13 w-full cursor-pointer rounded-2xl font-semibold text-white"
+            >
+              {COPY.createGoal}
+            </button>
+          </Surface>
+        )}
+
+        {activeGoals.length > 0 && (
+          <Surface className="overflow-hidden">
+            <div className="px-5 pt-5">
               <SectionHead
-                title={COPY.goalsEmptyTitle}
-                sub={COPY.goalsEmptyBody}
+                title="Active goals"
+                sub="Swipe left to archive or delete"
               />
-              <button
-                type="button"
-                onClick={openCreate}
-                className="btn-save min-h-13 w-full cursor-pointer rounded-2xl font-semibold text-white"
-              >
-                {COPY.createGoal}
-              </button>
-            </Surface>
-          ) : (
-            activeGoals.map((goal) => (
-              <GoalCard
-                key={goal.id}
-                goal={goal}
-                onAdd={() => {
-                  setActiveGoalId(goal.id);
-                  setSavingsOpen(true);
-                }}
-                onEdit={() => openEdit(goal)}
-                onDelete={() => {
-                  if (window.confirm(`Delete goal “${goal.name}”?`)) {
-                    deleteGoal(goal.id);
-                  }
-                }}
-              />
-            ))
-          )}
-        </section>
+            </div>
+            {renderRows(activeGoals)}
+          </Surface>
+        )}
 
         {completedGoals.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="px-5 pt-2 text-lg font-semibold">Completed</h2>
-            {completedGoals.map((goal) => (
-              <Surface key={goal.id} className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-[var(--color-deep)]">
-                      {goal.icon || "🎧"} {goal.name}
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-                      {formatPeso(goal.currentSaved)} /{" "}
-                      {formatPeso(goal.targetAmount)}
-                    </p>
-                    <p className="mt-2 text-sm font-medium text-[var(--color-deep)]/75">
-                      ✓ Goal completed
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm(`Delete goal “${goal.name}”?`)) {
-                        deleteGoal(goal.id);
-                      }
-                    }}
-                    className="cursor-pointer text-[13px] font-semibold text-red-700"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </Surface>
-            ))}
-          </section>
+          <Surface className="overflow-hidden">
+            <div className="px-5 pt-5">
+              <SectionHead title="Completed" />
+            </div>
+            {renderRows(completedGoals)}
+          </Surface>
         )}
 
         <Surface>
           <SectionHead title={COPY.suggestedGoals} />
-          <ul className="-mb-3 -mt-2 divide-y divide-[var(--color-mist)]">
+          <ul className="flex flex-wrap gap-2">
             {GOAL_TEMPLATES.map((t) => (
               <li key={t.name}>
                 <button
                   type="button"
                   onClick={() => openCreateFromTemplate(t)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left"
+                  className="min-h-11 cursor-pointer rounded-xl bg-[var(--color-mist)] px-3.5 text-sm font-medium"
                 >
-                  <span className="min-w-0">
-                    <span className="block font-medium">{t.name}</span>
-                    <span className="block text-sm text-[var(--color-deep)]/75">
-                      {t.blurb}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-semibold tabular-nums">
-                    {formatPeso(t.targetAmount)}
-                  </span>
+                  {t.name} <strong>{formatPeso(t.targetAmount)}</strong>
                 </button>
               </li>
             ))}
           </ul>
         </Surface>
+
+        {archivedGoals.length > 0 && (
+          <Surface className="overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowArchived((v) => !v)}
+              aria-expanded={showArchived}
+              className="flex min-h-14 w-full cursor-pointer items-center justify-between px-5 text-left text-lg font-semibold"
+            >
+              Archived ({archivedGoals.length})
+              <span className="text-sm text-[#21669f]">
+                {showArchived ? "Hide" : "Show"}
+              </span>
+            </button>
+            {showArchived && renderRows(archivedGoals)}
+          </Surface>
+        )}
       </div>
+
+      <Modal
+        open={Boolean(opened)}
+        title={opened?.name ?? ""}
+        onClose={() => setOpenedId(null)}
+      >
+        {opened && (
+          <GoalDetails
+            goal={opened}
+            onAdd={() => addTo(opened)}
+            onEdit={() => {
+              setOpenedId(null);
+              openEdit(opened);
+            }}
+            onArchive={() => toggleArchive(opened)}
+            onDelete={() => confirmDelete(opened)}
+          />
+        )}
+      </Modal>
 
       <Modal
         open={showForm}
@@ -357,7 +399,7 @@ export default function GoalsPage() {
           setSavingsOpen(false);
           setActiveGoalId(undefined);
         }}
-        goals={state.goals}
+        goals={current}
         preferredGoalId={activeGoalId}
         onSubmit={addSavings}
       />
@@ -365,34 +407,28 @@ export default function GoalsPage() {
   );
 }
 
-function GoalCard({
+function GoalDetails({
   goal,
   onAdd,
   onEdit,
+  onArchive,
   onDelete,
 }: {
   goal: Goal;
   onAdd: () => void;
   onEdit: () => void;
+  onArchive: () => void;
   onDelete: () => void;
 }) {
-  const pct = Math.min(
-    100,
-    Math.round((goal.currentSaved / goal.targetAmount) * 100) || 0,
-  );
+  const percent = goalPercent(goal);
   const pace = savingsPace(goal);
-  const milestones = goalMilestones(goal);
-  const icon =
-    goal.icon || (goal.category ? GOAL_CATEGORY_ICONS[goal.category] : "🎯");
 
   return (
-    <Surface>
-      <SectionHead title={`${icon} ${goal.name}`} sub={goal.category} />
-
+    <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <RingProgress percent={pct} size={88} stroke={9} label={`${pct}%`} />
+        <RingProgress percent={percent} size={88} stroke={9} />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="text-xl font-bold tabular-nums">
+          <p className="text-2xl font-bold tabular-nums">
             {formatPeso(goal.currentSaved)}
           </p>
           <p>of {formatPeso(goal.targetAmount)}</p>
@@ -402,20 +438,21 @@ function GoalCard({
         </div>
       </div>
 
-      {(goal.targetDate || pace.perWeek !== null) && (
-        <p className="mt-4 rounded-xl bg-[var(--color-mist)] px-4 py-3 text-sm">
-          {goal.targetDate && `Target: ${formatLongDate(goal.targetDate)}. `}
-          {pace.perWeek !== null &&
-            `Save ${formatPeso(pace.perWeek)} a week${
-              pace.perDay !== null
-                ? `, or ${formatPeso(pace.perDay)} a day`
-                : ""
-            }.`}
+      {goal.targetDate && percent < 100 && (
+        <p className="rounded-xl bg-[var(--color-mist)] px-4 py-3 text-sm">
+          Target: {formatLongDate(goal.targetDate)}.{" "}
+          {pace.perDay === null
+            ? "That date has passed. Edit the goal to set a new one."
+            : `Save ${formatPeso(pace.perDay)} a day${
+                pace.perWeek !== null && (pace.daysLeft ?? 0) >= 7
+                  ? `, or ${formatPeso(pace.perWeek)} a week`
+                  : ""
+              }.`}
         </p>
       )}
 
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Milestones">
-        {milestones.map((m) => (
+      <ul className="flex flex-wrap gap-2" aria-label="Milestones">
+        {goalMilestones(goal).map((m) => (
           <li
             key={m.id}
             className={`rounded-full px-3 py-1 text-[13px] font-medium ${
@@ -430,32 +467,39 @@ function GoalCard({
         ))}
       </ul>
 
-      <button
-        type="button"
-        onClick={onAdd}
-        className="btn-save mt-5 min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold text-white"
-      >
-        Add Savings
-      </button>
-      <div className="-mb-3 mt-2 grid grid-cols-2 gap-3 text-sm font-semibold">
+      {!goal.archivedAt && percent < 100 && (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="btn-save min-h-12 w-full cursor-pointer rounded-xl font-semibold text-white"
+        >
+          Add Savings
+        </button>
+      )}
+      <div className="grid grid-cols-3 gap-3 text-sm font-semibold">
         <button
           type="button"
           onClick={onEdit}
-          aria-label={`Edit ${goal.name}`}
-          className="min-h-11 cursor-pointer"
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--color-mist)]"
         >
           Edit
         </button>
         <button
           type="button"
+          onClick={onArchive}
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--color-tan)] text-[#4f2f1a]"
+        >
+          {goal.archivedAt ? "Restore" : "Archive"}
+        </button>
+        <button
+          type="button"
           onClick={onDelete}
-          aria-label={`Delete ${goal.name}`}
-          className="min-h-11 cursor-pointer text-red-700"
+          className="min-h-11 cursor-pointer rounded-xl bg-red-50 text-red-700"
         >
           Delete
         </button>
       </div>
-    </Surface>
+    </div>
   );
 }
 

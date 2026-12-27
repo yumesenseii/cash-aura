@@ -123,7 +123,7 @@ export function applySavings(
 ): CashoraState | null {
   const base = withToday(state, input.startingCash, now);
   if (!base) return null;
-  const goalId = input.goalId ?? base.goals[0]?.id;
+  const goalId = input.goalId ?? base.goals.find((g) => !g.archivedAt)?.id;
   return {
     ...base,
     goals: adjustGoalSaved(base.goals, goalId, input.amount),
