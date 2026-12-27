@@ -80,7 +80,7 @@ export type LogInput = {
  * Returns the state with today's log started, or null when there is no log
  * for today and no starting cash to start one with.
  */
-function withToday(
+export function withToday(
   state: CashoraState,
   startingCash: number | undefined,
   now: Date

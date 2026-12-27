@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Modal } from "@/components/Modal";
+import { TxIcon } from "@/components/ui/TxIcon";
 import { PageHeader, Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY } from "@/lib/content";
@@ -26,7 +27,6 @@ import {
   sortTimeline,
   todayId,
   txDescription,
-  txIcon,
 } from "@/lib/utils";
 
 type DateFilter = "all" | "today" | "week" | "month";
@@ -50,10 +50,10 @@ function ChipRow<T extends string>({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+            className={`cursor-pointer rounded-full px-2.5 py-1 text-[13px] font-semibold transition-colors ${
               active
                 ? "bg-[var(--color-deep)] text-white"
-                : "bg-[var(--color-mist)] text-[var(--color-deep)]/60 hover:text-[var(--color-deep)]"
+                : "bg-[var(--color-mist)] text-[var(--color-deep)]/75 hover:text-[var(--color-deep)]"
             }`}
           >
             {opt.label}
@@ -66,7 +66,7 @@ function ChipRow<T extends string>({
 
 function FilterLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-deep)]/45">
+    <p className="mb-1.5 text-[13px] font-bold text-[var(--color-deep)]/75">
       {children}
     </p>
   );
@@ -121,7 +121,7 @@ function HistoryFilterControl({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-deep)]/12 bg-[var(--color-off)] px-3 py-2 text-xs font-semibold text-[var(--color-deep)] shadow-sm transition hover:bg-[var(--color-mist)]/70"
+        className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-deep)]/12 bg-[var(--color-off)] px-3 py-2 text-[13px] font-semibold text-[var(--color-deep)] shadow-sm transition hover:bg-[var(--color-mist)]/70"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
           <path
@@ -133,7 +133,7 @@ function HistoryFilterControl({
         </svg>
         Filter
         {activeCount > 0 ? (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brown)] px-1 text-[9px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brown)] px-1 text-[13px] font-bold text-white">
             {activeCount}
           </span>
         ) : null}
@@ -204,14 +204,14 @@ function HistoryFilterControl({
               onClick={() => {
                 onClear();
               }}
-              className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2 text-xs font-semibold text-[var(--color-deep)]/70"
+              className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2 text-[13px] font-semibold text-[var(--color-deep)]/75"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="btn-save flex-1 cursor-pointer rounded-xl py-2 text-xs font-semibold text-white"
+              className="btn-save flex-1 cursor-pointer rounded-xl py-2 text-[13px] font-semibold text-white"
             >
               Done
             </button>
@@ -335,7 +335,6 @@ export default function HistoryPage() {
       <PageHeader
         title="History"
         subtitle="Where did your cash go?"
-        eyebrow="Cash log"
         action={
           <HistoryFilterControl
             dateFilter={dateFilter}
@@ -358,12 +357,12 @@ export default function HistoryPage() {
       />
 
       <Surface className="fade-up p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-deep)]/45">
+        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
           This month
         </p>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Total spent
             </p>
             <p className="font-bold tabular-nums text-[var(--color-brown)]">
@@ -371,7 +370,7 @@ export default function HistoryPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Total saved
             </p>
             <p className="font-bold tabular-nums text-[var(--color-deep)]">
@@ -379,7 +378,7 @@ export default function HistoryPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Transactions
             </p>
             <p className="font-bold text-[var(--color-deep)]">{summary.count}</p>
@@ -392,7 +391,7 @@ export default function HistoryPage() {
           <p className="text-sm font-semibold text-[var(--color-deep)]">
             Spending breakdown
           </p>
-          <p className="mt-0.5 text-xs text-[var(--color-deep)]/50">
+          <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
             Based on current filters
           </p>
           <ul className="mt-3 space-y-2.5">
@@ -406,7 +405,7 @@ export default function HistoryPage() {
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[#c4a28a]"
+                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[var(--color-brown)]"
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
@@ -418,8 +417,8 @@ export default function HistoryPage() {
 
       {grouped.length === 0 ? (
         <Surface className="p-6 text-center">
-          <p className="text-[var(--color-deep)]/70">{COPY.historyEmpty}</p>
-          <p className="mt-2 text-sm text-[var(--color-deep)]/55">
+          <p className="text-[var(--color-deep)]/75">{COPY.historyEmpty}</p>
+          <p className="mt-2 text-sm text-[var(--color-deep)]/75">
             {COPY.historyEmptyHint}
           </p>
           <Link
@@ -440,7 +439,7 @@ export default function HistoryPage() {
                   <p className="font-semibold text-[var(--color-deep)]">
                     {formatDayLabel(dayId)}
                   </p>
-                  <p className="text-xs text-[var(--color-deep)]/50">
+                  <p className="text-[13px] text-[var(--color-deep)]/75">
                     {formatLongDate(dayId)}
                   </p>
                 </div>
@@ -468,7 +467,7 @@ export default function HistoryPage() {
                         className="flex w-full cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[var(--color-mist)]/50"
                       >
                         <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-mist)] text-base">
-                          {txIcon(tx)}
+                          <TxIcon tx={tx} />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-start justify-between gap-2">
@@ -486,10 +485,9 @@ export default function HistoryPage() {
                               {formatPeso(tx.amount)}
                             </span>
                           </span>
-                          <span className="mt-0.5 block text-xs text-[var(--color-deep)]/50">
+                          <span className="mt-0.5 block text-[13px] text-[var(--color-deep)]/75">
                             {formatTime(tx.timestamp)} · {mapToHistoryBucket(tx)}
-                            {tx.type === "savings" ? " · Savings" : ""}
-                          </span>
+                                          </span>
                         </span>
                       </button>
                     ))}
@@ -619,7 +617,7 @@ function TransactionDetailModal({
               </>
             )}
             {tx.type === "starting" && (
-              <p className="text-sm text-[var(--color-deep)]/55">
+              <p className="text-sm text-[var(--color-deep)]/75">
                 Edit starting cash from Home → Edit start.
               </p>
             )}
@@ -692,7 +690,7 @@ function EditTransactionForm({
       onSubmit={handleSubmit}
     >
       <label className="block text-sm">
-        <span className="mb-1 block text-[var(--color-deep)]/70">Amount</span>
+        <span className="mb-1 block text-[var(--color-deep)]/75">Amount</span>
         <input
           inputMode="decimal"
           value={amount}
@@ -706,7 +704,7 @@ function EditTransactionForm({
       </label>
       {tx.type === "expense" && (
         <label className="block text-sm">
-          <span className="mb-1 block text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-[var(--color-deep)]/75">
             Category
           </span>
           <select
@@ -722,9 +720,9 @@ function EditTransactionForm({
           </select>
         </label>
       )}
-      {tx.type === "savings" && goals.length > 0 && (
+      {tx.type === "savings" && !tx.paymentId && goals.length > 0 && (
         <label className="block text-sm">
-          <span className="mb-1 block text-[var(--color-deep)]/70">Goal</span>
+          <span className="mb-1 block text-[var(--color-deep)]/75">Goal</span>
           <select
             value={goalId}
             onChange={(e) => setGoalId(e.target.value)}
@@ -740,7 +738,7 @@ function EditTransactionForm({
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1 block text-[var(--color-deep)]/70">Notes</span>
+        <span className="mb-1 block text-[var(--color-deep)]/75">Notes</span>
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -774,7 +772,7 @@ function EditTransactionForm({
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-xl bg-[var(--color-mist)]/40 px-3 py-2.5">
-      <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-deep)]/45">
+      <span className="text-[13px] font-semibold text-[var(--color-deep)]/75">
         {label}
       </span>
       <span className="text-right text-sm font-medium text-[var(--color-deep)]">

@@ -42,7 +42,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="surface-card animate-modal-in relative z-10 flex max-h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]"
+        className="surface-card animate-modal-in relative z-10 flex max-h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-2xl shadow-[var(--shadow-lift)]"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-deep)]/6 px-5 pb-3 pt-5">
           <h2
@@ -54,7 +54,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl bg-[var(--color-mist)] px-3 py-1 text-sm text-[var(--color-deep)]/70 transition hover:bg-[var(--color-cream)]"
+            className="cursor-pointer rounded-xl bg-[var(--color-mist)] px-3 py-1 text-sm text-[var(--color-deep)]/75 transition hover:bg-[var(--color-cream)]"
           >
             Close
           </button>

@@ -122,7 +122,7 @@ export default function InsightsPage() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-[var(--color-deep)]/50">
+      <div className="flex min-h-[50vh] items-center justify-center text-[var(--color-deep)]/75">
         Loading…
       </div>
     );
@@ -135,11 +135,10 @@ export default function InsightsPage() {
       <PageHeader
         title="Insights"
         subtitle={COPY.insightsIntro}
-        eyebrow="This week"
       />
 
       <Surface className="fade-up p-5">
-        <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-deep)]/45">
+        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
           Story of your week
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/85">
@@ -153,7 +152,7 @@ export default function InsightsPage() {
             <p className="text-sm font-semibold text-[var(--color-deep)]">
               Weekly activity
             </p>
-            <p className="text-xs text-[var(--color-deep)]/50">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Spend + save over 7 days
             </p>
           </div>
@@ -166,9 +165,9 @@ export default function InsightsPage() {
             label,
             value,
           }))}
-          color="#8fafc0"
+          color="#2f78b7"
         />
-        <div className="mt-1 flex justify-between text-[10px] text-[var(--color-deep)]/40">
+        <div className="mt-1 flex justify-between text-[13px] text-[var(--color-deep)]/75">
           {insights.weekPoints.map((p) => (
             <span key={p.dayId}>{p.label.slice(0, 2)}</span>
           ))}
@@ -177,27 +176,27 @@ export default function InsightsPage() {
 
       <section className="grid grid-cols-2 gap-3">
         <Surface className="fade-up p-4">
-          <p className="text-xs font-medium text-[var(--color-deep)]/55">
+          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
             This week spent
           </p>
           <p className="mt-2 text-xl font-bold tabular-nums text-[var(--color-brown)]">
             {formatPeso(insights.spent)}
           </p>
           {insights.weekSpentDelta !== 0 && (
-            <p className="mt-1 text-[11px] text-[var(--color-deep)]/50">
+            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
               {insights.weekSpentDelta < 0 ? "↓" : "↑"}{" "}
               {formatPeso(Math.abs(insights.weekSpentDelta))} vs last week
             </p>
           )}
         </Surface>
         <Surface className="fade-up p-4">
-          <p className="text-xs font-medium text-[var(--color-deep)]/55">
+          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
             This week saved
           </p>
           <p className="mt-2 text-xl font-bold tabular-nums text-[var(--color-deep)]">
             {formatPeso(insights.saved)}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--color-deep)]/50">
+          <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
             Last week {formatPeso(insights.prevWeek.saved)}
           </p>
         </Surface>
@@ -205,7 +204,7 @@ export default function InsightsPage() {
 
       <section className="grid grid-cols-2 gap-3">
         <Surface className="fade-up p-4">
-          <p className="text-xs font-medium text-[var(--color-deep)]/55">
+          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
             Avg daily spend
           </p>
           <p className="mt-2 text-lg font-bold tabular-nums text-[var(--color-deep)]">
@@ -213,7 +212,7 @@ export default function InsightsPage() {
           </p>
         </Surface>
         <Surface className="fade-up p-4">
-          <p className="text-xs font-medium text-[var(--color-deep)]/55">
+          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
             Highest spend day
           </p>
           <p className="mt-2 text-sm font-semibold text-[var(--color-deep)]">
@@ -221,7 +220,7 @@ export default function InsightsPage() {
               ? formatDayLabel(insights.worstSpend.dayId)
               : "—"}
           </p>
-          <p className="text-xs tabular-nums text-[var(--color-brown)]">
+          <p className="text-[13px] tabular-nums text-[var(--color-brown)]">
             {insights.worstSpend?.spent
               ? formatPeso(insights.worstSpend.spent)
               : "No spends yet"}
@@ -240,17 +239,17 @@ export default function InsightsPage() {
         />
         <div>
           <p className="font-semibold text-[var(--color-deep)]">Save ratio</p>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/60">
+          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
             Of this week&apos;s logged cash flow
           </p>
           <p className="mt-3 text-2xl font-bold text-[var(--color-deep)]">
             {insights.streak}
-            <span className="ml-1 text-sm font-medium text-[var(--color-deep)]/50">
+            <span className="ml-1 text-sm font-medium text-[var(--color-deep)]/75">
               day streak
             </span>
           </p>
           {insights.bestSave?.saved ? (
-            <p className="mt-1 text-xs text-[var(--color-deep)]/55">
+            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
               Best save: {formatDayLabel(insights.bestSave.dayId)} (
               {formatPeso(insights.bestSave.saved)})
             </p>
@@ -261,7 +260,7 @@ export default function InsightsPage() {
       <Surface className="fade-up p-5">
         <p className="font-semibold text-[var(--color-deep)]">Top categories</p>
         {insights.topCategories.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--color-deep)]/55">
+          <p className="mt-3 text-sm text-[var(--color-deep)]/75">
             Log a few expenses to see where cash goes — snacks and jeepney often
             surprise people.
           </p>
@@ -277,7 +276,7 @@ export default function InsightsPage() {
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[#c4a28a]"
+                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[var(--color-brown)]"
                     style={{ width: `${(amount / maxCat) * 100}%` }}
                   />
                 </div>
@@ -288,7 +287,7 @@ export default function InsightsPage() {
       </Surface>
 
       <Surface className="fade-up p-4">
-        <p className="text-sm leading-relaxed text-[var(--color-deep)]/70">
+        <p className="text-sm leading-relaxed text-[var(--color-deep)]/75">
           Habit tip: if one category keeps leading, set a soft daily cap in your
           head — then watch Safe to Spend before you spend again.
         </p>

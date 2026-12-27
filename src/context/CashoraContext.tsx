@@ -18,6 +18,14 @@ import {
   type LogInput,
 } from "@/lib/ledger";
 import {
+  applyPaid,
+  applySetAside,
+  createPayment,
+  editPayment,
+  removePayment,
+  undoPaid,
+} from "@/lib/payments";
+import {
   getServerState,
   getState,
   resetState,
@@ -29,6 +37,7 @@ import type {
   CreateGoalInput,
   ExpenseCategory,
   Goal,
+  PaymentInput,
   Transaction,
   UpdateTransactionInput,
   UserPrefs,
@@ -59,6 +68,22 @@ type CashoraContextValue = {
   createGoal: (input: CreateGoalInput) => void;
   updateGoal: (id: string, patch: Partial<Goal>) => void;
   deleteGoal: (id: string) => void;
+  addPayment: (input: PaymentInput) => void;
+  updatePayment: (id: string, input: PaymentInput) => void;
+  deletePayment: (id: string) => void;
+  /** False means it was not saved: today has no starting cash yet. */
+  setAsideForPayment: (input: {
+    paymentId: string;
+    amount: number;
+    startingCash?: number;
+  }) => boolean;
+  /** False means it was not saved: today has no starting cash yet. */
+  payPayment: (input: {
+    paymentId: string;
+    fromCash: boolean;
+    startingCash?: number;
+  }) => boolean;
+  undoPayment: (id: string) => void;
   updateTransaction: (id: string, patch: UpdateTransactionInput) => void;
   deleteTransaction: (id: string) => void;
   updatePrefs: (patch: Partial<UserPrefs>) => void;
@@ -69,6 +94,29 @@ type CashoraContextValue = {
 const EMPTY_STATE = createEmptyState();
 
 const CashoraContext = createContext<CashoraContextValue | null>(null);
+
+/** Saves an entry, or reports that today has not been started yet. */
+function commitEntry(next: CashoraState | null): boolean {
+  if (!next) {
+    tickClock(); // the day changed while the form was open
+    return false;
+  }
+  updateState(() => next);
+  return true;
+}
+
+const paymentActions = {
+  addPayment: (input: PaymentInput) =>
+    updateState((prev) => createPayment(prev, input)),
+  updatePayment: (id: string, input: PaymentInput) =>
+    updateState((prev) => editPayment(prev, id, input)),
+  deletePayment: (id: string) => updateState((prev) => removePayment(prev, id)),
+  setAsideForPayment: (input: Parameters<typeof applySetAside>[1]) =>
+    commitEntry(applySetAside(getState(), input)),
+  payPayment: (input: Parameters<typeof applyPaid>[1]) =>
+    commitEntry(applyPaid(getState(), input)),
+  undoPayment: (id: string) => updateState((prev) => undoPaid(prev, id)),
+};
 
 export function CashoraProvider({ children }: { children: ReactNode }) {
   const loaded = useSyncExternalStore(
@@ -144,25 +192,15 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
       [persist]
     );
 
-  const addExpense: CashoraContextValue["addExpense"] = useCallback((input) => {
-    const next = applyExpense(getState(), input);
-    if (!next) {
-      tickClock(); // the day changed while the form was open
-      return false;
-    }
-    updateState(() => next);
-    return true;
-  }, []);
+  const addExpense: CashoraContextValue["addExpense"] = useCallback(
+    (input) => commitEntry(applyExpense(getState(), input)),
+    []
+  );
 
-  const addSavings: CashoraContextValue["addSavings"] = useCallback((input) => {
-    const next = applySavings(getState(), input);
-    if (!next) {
-      tickClock(); // the day changed while the form was open
-      return false;
-    }
-    updateState(() => next);
-    return true;
-  }, []);
+  const addSavings: CashoraContextValue["addSavings"] = useCallback(
+    (input) => commitEntry(applySavings(getState(), input)),
+    []
+  );
 
   const createGoal = useCallback(
     (input: CreateGoalInput) => {
@@ -332,6 +370,7 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
     createGoal,
     updateGoal,
     deleteGoal,
+    ...paymentActions,
     updateTransaction,
     deleteTransaction,
     updatePrefs,

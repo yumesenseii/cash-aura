@@ -12,6 +12,7 @@ Cashora is an iPhone-first Progressive Web App for students and young adults who
 - Cash Timeline
 - Today's progress
 - History, Goals, light Insights
+- Payments: loans, bills and due dates, with a daily amount to set aside and calendar reminders
 - In-app Daily Cash Check (no iOS web push)
 - Local-first storage (data stays on device)
 
@@ -86,11 +87,11 @@ Works best in Safari.
 
 | Token | Hex |
 |-------|-----|
-| Deep Blue | `#294C60` |
-| Soft Blue | `#8FAFC0` |
-| Warm Brown | `#8B6248` |
-| Cream | `#F6F0E6` |
-| Off White | `#FFFDF8` |
+| Deep Blue | `#143F66` |
+| Soft Blue | `#8DBBE2` |
+| Warm Brown | `#87532F` |
+| Cream | `#F8F3ED` |
+| White | `#FFFFFF` |
 
 Copy lives in `src/lib/content.ts`. Data types in `src/lib/types.ts`.
 

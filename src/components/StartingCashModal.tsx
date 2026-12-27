@@ -60,10 +60,10 @@ function StartingCashForm({
 
   return (
     <>
-      <p className="mb-4 text-sm text-[var(--color-deep)]/70">{helper}</p>
+      <p className="mb-4 text-sm text-[var(--color-deep)]/75">{helper}</p>
       <form onSubmit={handleSubmit} className="space-y-4">
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Amount (₱)
           </span>
           <input

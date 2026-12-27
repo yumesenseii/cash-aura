@@ -9,7 +9,7 @@ type AreaSparkProps = {
 export function AreaSpark({
   points,
   height = 120,
-  color = "#8fafc0",
+  color = "#2f78b7",
 }: AreaSparkProps) {
   const width = 320;
   const padX = 8;
@@ -59,7 +59,7 @@ export function AreaSpark({
         strokeLinejoin="round"
       />
       {last && (
-        <circle cx={last.x} cy={last.y} r="4.5" fill="#294c60" stroke="#fffdf8" strokeWidth="2" />
+        <circle cx={last.x} cy={last.y} r="4.5" fill="#143f66" stroke="#ffffff" strokeWidth="2" />
       )}
     </svg>
   );

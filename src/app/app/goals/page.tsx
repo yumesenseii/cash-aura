@@ -149,16 +149,15 @@ export default function GoalsPage() {
       <PageHeader
         title="Goals"
         subtitle="What am I saving for?"
-        eyebrow="Savings goals"
       />
 
       <Surface className="fade-up p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-deep)]/45">
+        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
           Savings overview
         </p>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Total saved
             </p>
             <p className="font-bold tabular-nums text-[var(--color-deep)]">
@@ -166,7 +165,7 @@ export default function GoalsPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               Active
             </p>
             <p className="font-bold text-[var(--color-deep)]">
@@ -174,7 +173,7 @@ export default function GoalsPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[10px] uppercase text-[var(--color-deep)]/45">
+            <p className="text-[13px] text-[var(--color-deep)]/75">
               This month
             </p>
             <p className="font-bold tabular-nums text-[var(--color-deep)]">
@@ -199,7 +198,7 @@ export default function GoalsPage() {
               <p className="text-sm font-semibold text-[var(--color-deep)]">
                 {t.name}
               </p>
-              <p className="mt-1 text-xs text-[var(--color-deep)]/55">{t.blurb}</p>
+              <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">{t.blurb}</p>
               <p className="mt-2 text-sm font-bold tabular-nums text-[var(--color-deep)]">
                 {formatPeso(t.targetAmount)}
               </p>
@@ -210,7 +209,7 @@ export default function GoalsPage() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--color-deep)]/55">
+          <h2 className="text-sm font-bold text-[var(--color-deep)]/75">
             Active goals
           </h2>
           <button
@@ -227,7 +226,7 @@ export default function GoalsPage() {
             <p className="text-lg font-semibold text-[var(--color-deep)]">
               {COPY.goalsEmptyTitle}
             </p>
-            <p className="mt-2 text-sm text-[var(--color-deep)]/65">
+            <p className="mt-2 text-sm text-[var(--color-deep)]/75">
               {COPY.goalsEmptyBody}
             </p>
             <button
@@ -260,7 +259,7 @@ export default function GoalsPage() {
 
       {completedGoals.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--color-deep)]/55">
+          <h2 className="text-sm font-bold text-[var(--color-deep)]/75">
             Completed goals
           </h2>
           {completedGoals.map((goal) => (
@@ -270,11 +269,11 @@ export default function GoalsPage() {
                   <p className="font-semibold text-[var(--color-deep)]">
                     {goal.icon || "🎧"} {goal.name}
                   </p>
-                  <p className="mt-1 text-sm text-[var(--color-deep)]/60">
+                  <p className="mt-1 text-sm text-[var(--color-deep)]/75">
                     {formatPeso(goal.currentSaved)} /{" "}
                     {formatPeso(goal.targetAmount)}
                   </p>
-                  <p className="mt-2 text-sm font-medium text-[var(--color-soft)]">
+                  <p className="mt-2 text-sm font-medium text-[var(--color-deep)]/75">
                     ✓ Goal completed
                   </p>
                 </div>
@@ -285,7 +284,7 @@ export default function GoalsPage() {
                       deleteGoal(goal.id);
                     }
                   }}
-                  className="cursor-pointer text-xs font-semibold text-red-700"
+                  className="cursor-pointer text-[13px] font-semibold text-red-700"
                 >
                   Delete
                 </button>
@@ -325,7 +324,7 @@ export default function GoalsPage() {
             inputMode
           />
           <label className="block text-sm">
-            <span className="mb-1 block text-[var(--color-deep)]/70">
+            <span className="mb-1 block text-[var(--color-deep)]/75">
               Target date
             </span>
             <input
@@ -338,7 +337,7 @@ export default function GoalsPage() {
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block text-[var(--color-deep)]/70">
+            <span className="mb-1 block text-[var(--color-deep)]/75">
               Category
             </span>
             <select
@@ -365,7 +364,7 @@ export default function GoalsPage() {
                 {formatPeso(livePace.remaining)} remaining
               </p>
               {livePace.perDay !== null && livePace.perWeek !== null ? (
-                <p className="mt-1 text-[var(--color-deep)]/70">
+                <p className="mt-1 text-[var(--color-deep)]/75">
                   You need to save about{" "}
                   <strong>{formatPeso(livePace.perDay)}/day</strong> or{" "}
                   <strong>{formatPeso(livePace.perWeek)}/week</strong>
@@ -375,7 +374,7 @@ export default function GoalsPage() {
                   .
                 </p>
               ) : (
-                <p className="mt-1 text-[var(--color-deep)]/70">
+                <p className="mt-1 text-[var(--color-deep)]/75">
                   Add a target date to see a suggested daily/weekly pace.
                 </p>
               )}
@@ -434,7 +433,7 @@ function GoalCard({
             {icon} {goal.name}
           </p>
           {goal.category && (
-            <p className="mt-0.5 text-xs text-[var(--color-deep)]/50">
+            <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
               {goal.category}
             </p>
           )}
@@ -443,14 +442,14 @@ function GoalCard({
           <button
             type="button"
             onClick={onEdit}
-            className="cursor-pointer text-xs font-semibold text-[var(--color-deep)]/60"
+            className="cursor-pointer text-[13px] font-semibold text-[var(--color-deep)]/75"
           >
             Edit
           </button>
           <button
             type="button"
             onClick={onDelete}
-            className="cursor-pointer text-xs font-semibold text-red-700"
+            className="cursor-pointer text-[13px] font-semibold text-red-700"
           >
             Delete
           </button>
@@ -463,22 +462,22 @@ function GoalCard({
           <p className="text-sm text-[var(--color-deep)]">
             {formatPeso(goal.currentSaved)} / {formatPeso(goal.targetAmount)}
           </p>
-          <div className="progress-shine mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[var(--color-deep)] to-[var(--color-soft)]"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <p className="mt-2 text-xs font-medium text-[var(--color-soft)]">
+          <p className="mt-2 text-[13px] font-medium text-[var(--color-deep)]/75">
             {formatPeso(goalRemaining(goal))} remaining
           </p>
           {goal.targetDate && (
-            <p className="mt-1 text-xs text-[var(--color-deep)]/50">
+            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
               Target: {formatLongDate(goal.targetDate)}
             </p>
           )}
           {pace.perWeek !== null && (
-            <p className="mt-1 text-xs text-[var(--color-deep)]/65">
+            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
               Suggested: {formatPeso(pace.perWeek)} / week
               {pace.perDay !== null ? ` (~${formatPeso(pace.perDay)}/day)` : ""}
             </p>
@@ -487,17 +486,17 @@ function GoalCard({
       </div>
 
       <div className="mt-4 rounded-2xl bg-[var(--color-mist)]/40 p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-deep)]/45">
+        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
           Milestones
         </p>
         <ul className="mt-2 space-y-1">
           {milestones.map((m) => (
             <li
               key={m.id}
-              className={`text-xs ${
+              className={`text-[13px] ${
                 m.done
                   ? "text-[var(--color-deep)]"
-                  : "text-[var(--color-deep)]/40"
+                  : "text-[var(--color-deep)]/75"
               }`}
             >
               {m.done ? "✓" : "○"} {m.label}
@@ -532,7 +531,7 @@ function Field({
 }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block text-[var(--color-deep)]/70">{label}</span>
+      <span className="mb-1 block text-[var(--color-deep)]/75">{label}</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}

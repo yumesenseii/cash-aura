@@ -41,7 +41,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-modal-in relative z-10 flex max-h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-[var(--off-white)] shadow-xl"
+        className="animate-modal-in relative z-10 flex max-h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[var(--off-white)] shadow-xl"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/5 px-5 pb-3 pt-5">
           <h2 className="text-lg font-bold text-[var(--deep-blue)]">{title}</h2>

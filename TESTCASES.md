@@ -37,7 +37,7 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 | TC15 | Profile | Settings | Change display name, allowance rhythm, reminder → refresh | Values persist | ☐ PASS ☐ FAIL |
 | TC16 | Profile | Export backup | Profile → Export backup (JSON) | JSON file downloads | ☐ PASS ☐ FAIL |
 | TC17 | Profile | Reset data | Profile → Reset all data → confirm | Returns to onboarding; previous logs cleared | ☐ PASS ☐ FAIL |
-| TC18 | Nav | Bottom navigation | Tap Home, History, Goals, Insights, Profile | Each page opens; nav stays visible (except onboarding) | ☐ PASS ☐ FAIL |
+| TC18 | Nav | Bottom navigation | Tap Home, Payments, Goals, History, Insights, then the round Profile button at the top | Each page opens; nav stays visible (except onboarding) | ☐ PASS ☐ FAIL |
 | TC19 | Identity | Not a bank / wallet | Skim Landing, Home, Profile About/FAQ | Messaging is cash companion; not GCash/Maya/bank/wallet claims | ☐ PASS ☐ FAIL |
 | TC20 | Build | Production build | From project root: `npm run build` | Build completes with exit code 0 and no TypeScript errors | **PASS** |
 | TC21 | Home | Open past midnight | Open + Add Expense before midnight, save it after midnight | Form asks for the new day's starting cash; expense is saved under the new day | ☐ PASS ☐ FAIL |
@@ -46,6 +46,11 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 | TC24 | Home | Daily Cash Check stays done | After the reminder time tap I'm done → open History → back to Home | Check stays hidden until the next day | ☐ PASS ☐ FAIL |
 | TC25 | Home | Over the cash left | Try to spend, then save, more than Safe to Spend | Expense warns before Save anyway; savings are not allowed | ☐ PASS ☐ FAIL |
 | TC26 | All | Centavos | Log ₱10.50 | Shows ₱10.50 everywhere; whole amounts still show without decimals | ☐ PASS ☐ FAIL |
+| TC27 | Payments | Add a loan | Payments → Add payment → name, amount, due date, Every month, payments left | Listed by due date with days left and a daily amount to set aside; also on Home | ☐ PASS ☐ FAIL |
+| TC28 | Payments | Set money aside | Set aside → use the suggested amount | Safe to Spend goes down; the payment's bar fills; shows Done for today | ☐ PASS ☐ FAIL |
+| TC29 | Payments | Mark as paid | Mark as paid with some money set aside | Only the missing part is logged as an expense; monthly payments move to the next due date | ☐ PASS ☐ FAIL |
+| TC30 | Payments | Undo | Paid → Undo | The payment, its due date and the logged expense go back to how they were | ☐ PASS ☐ FAIL |
+| TC31 | Payments | Calendar reminders | Add reminders to calendar on an iPhone, then add the events | Events appear on the due dates with alerts 3 days before and on the day | ☐ PASS ☐ FAIL |
 
 ---
 
@@ -65,7 +70,7 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 
 ## Automated tests
 
-Unit tests (Vitest) cover core logic in `src/lib/utils.ts` and `src/lib/ledger.ts`:
+Unit tests (Vitest) cover core logic in `src/lib/utils.ts`, `src/lib/ledger.ts`, `src/lib/payments.ts` and `src/lib/calendar.ts`:
 
 ```bash
 npm test

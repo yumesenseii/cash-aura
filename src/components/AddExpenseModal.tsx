@@ -83,7 +83,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
           />
         )}
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Amount (₱)
           </span>
           <input
@@ -98,7 +98,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Category
           </span>
           <select
@@ -114,7 +114,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Note (optional)
           </span>
           <input

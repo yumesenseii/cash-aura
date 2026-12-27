@@ -228,7 +228,7 @@ export function buildInsightNarrative(input: {
   );
 
   if (input.saved > input.spent) {
-    parts.push("You're ahead on saving — keep that Soft blue energy.");
+    parts.push("You're ahead on saving — keep it up.");
   } else if (input.spent > input.saved && input.spent > 0) {
     parts.push("Spending led this week — watch the small everyday cash.");
   }
@@ -307,24 +307,6 @@ export function txDescription(tx: Transaction): string {
   if (tx.note?.trim()) return tx.note.trim();
   if (tx.category) return String(tx.category);
   return tx.type === "savings" ? "Savings" : "Expense";
-}
-
-export function txIcon(tx: Transaction): string {
-  if (tx.type === "starting") return "💵";
-  if (tx.type === "savings") return "💰";
-  const bucket = mapToHistoryBucket(tx);
-  const icons: Record<string, string> = {
-    Food: "🍽️",
-    Transportation: "🚌",
-    School: "📚",
-    Personal: "👤",
-    Entertainment: "🎬",
-    Bills: "🧾",
-    Shopping: "🛍️",
-    Savings: "💰",
-    Others: "•",
-  };
-  return icons[bucket] || "•";
 }
 
 export function daysUntil(dateStr?: string): number | null {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SafeWallet } from "@/components/SafeWallet";
 import { COPY, PRODUCT } from "@/lib/content";
 
 export default function LandingPage() {
@@ -12,35 +13,22 @@ export default function LandingPage() {
         }}
       >
         <div className="flex flex-1 flex-col">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-soft)]">
-            Cash companion
-          </p>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold tracking-tight text-[var(--color-deep)]">
-            {PRODUCT.name}
-          </h1>
-          <p className="mt-3 text-lg leading-snug text-[var(--color-deep)]/80">
-            {COPY.landingHeadline}
-          </p>
-          <p className="mt-4 text-[var(--color-deep)]/65">{COPY.landingBody}</p>
-
-          <div className="surface-hero mt-8 rounded-[1.75rem] p-5 text-white shadow-[var(--shadow-lift)]">
-            <p className="relative z-[1] text-sm text-white/75">Safe to Spend</p>
-            <p className="relative z-[1] mt-1 text-3xl font-bold">₱180</p>
-            <p className="relative z-[1] mt-2 text-xs text-white/65">
-              Preview of your daily calm number
+          <section className="blue-field pb-7">
+            <h1 className="text-5xl font-bold tracking-tight">{PRODUCT.name}</h1>
+            <p className="mt-3 text-xl font-semibold leading-snug">
+              {COPY.landingHeadline}
             </p>
-          </div>
+            <p className="mb-6 mt-3 text-white/85">{COPY.landingBody}</p>
+            <SafeWallet amount={1270} label="Safe to Spend" note="Example" />
+          </section>
 
-          <ul className="mt-5 space-y-2 text-sm text-[var(--color-deep)]/80">
+          <ul className="mt-6 divide-y divide-[var(--color-tan)] font-medium">
             {[
-              "Safe to Spend — know what’s left today",
-              "Cash Timeline — see where money went",
-              "Savings First — set aside early",
+              "Know what you can still spend today",
+              "Remember loans and bills before they are due",
+              "Set money aside a little each day",
             ].map((item) => (
-              <li
-                key={item}
-                className="surface-card rounded-2xl px-4 py-3"
-              >
+              <li key={item} className="py-3">
                 {item}
               </li>
             ))}
@@ -53,22 +41,22 @@ export default function LandingPage() {
             {COPY.openApp}
           </Link>
 
-          <p className="mt-3 text-center text-xs text-[var(--color-deep)]/50">
+          <p className="mt-3 text-center text-[13px] text-[var(--color-deep)]/75">
             Free · No bank account needed · {PRODUCT.safariNote}
           </p>
 
-          <section className="surface-card mt-10 rounded-[1.6rem] p-5">
+          <section className="surface-card mt-10 rounded-2xl p-5">
             <h2 className="text-lg font-semibold text-[var(--color-deep)]">
               {COPY.installTitle}
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-deep)]/60">
+            <p className="mt-1 text-sm text-[var(--color-deep)]/75">
               Scan a QR to this page, then add Cashora to your Home Screen.
             </p>
             <ol className="mt-4 space-y-3">
               {COPY.installSteps.map((step, i) => (
                 <li key={step} className="flex gap-3 text-sm">
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold text-white"
                     style={{ background: "var(--grad-hero)" }}
                   >
                     {i + 1}
@@ -77,12 +65,12 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-xs text-[var(--color-deep)]/50">
+            <p className="mt-4 text-[13px] text-[var(--color-deep)]/75">
               {PRODUCT.privacy}
             </p>
           </section>
 
-          <p className="mt-auto pt-10 text-center text-sm italic text-[var(--color-deep)]/55">
+          <p className="mt-auto pt-10 text-center text-sm italic text-[var(--color-deep)]/75">
             {PRODUCT.sticky}
           </p>
         </div>

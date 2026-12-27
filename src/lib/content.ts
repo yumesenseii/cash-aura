@@ -49,7 +49,7 @@ export const COPY = {
   insightsIntro: "Simple insights — no complicated charts required.",
   landingHeadline: "Your everyday cash, made visible.",
   landingBody:
-    "Track baon and real cash. See what you spent, what you saved, and what's safe to spend today.",
+    "Track your baon and real cash, and keep up with the loans and bills you need to pay.",
   openApp: "Open Cashora",
   installTitle: "Install on iPhone",
   installSteps: [
@@ -98,6 +98,14 @@ export const FAQ_ITEMS = [
     a: "No. It’s a cash companion for physical money — baon, allowance, tips. No bank account needed.",
   },
   {
+    q: "How do payments work?",
+    a: "Add what you owe and when it is due. Cashora shows how much to set aside each day. That money leaves Safe to Spend when you set it aside, so paying later only takes what is still missing.",
+  },
+  {
+    q: "Will Cashora remind me about payments?",
+    a: "It shows what is due when you open the app. For an alert on your phone, tap Add reminders to calendar in Payments. Do it again after you add or change a payment.",
+  },
+  {
     q: "Where is my data stored?",
     a: "On this device only. Your cash log stays on this iPhone unless you clear it.",
   },
@@ -113,8 +121,8 @@ export const FAQ_ITEMS = [
 
 export const NAV = [
   { href: "/app", label: "Home", id: "home" },
-  { href: "/app/history", label: "History", id: "history" },
+  { href: "/app/payments", label: "Payments", id: "payments" },
   { href: "/app/goals", label: "Goals", id: "goals" },
+  { href: "/app/history", label: "History", id: "history" },
   { href: "/app/insights", label: "Insights", id: "insights" },
-  { href: "/app/profile", label: "Profile", id: "profile" },
 ] as const;

@@ -13,7 +13,7 @@ export function CashTimeline({ transactions, currentCash }: Props) {
 
   if (events.length === 0) {
     return (
-      <p className="text-sm text-[var(--color-deep)]/55">
+      <p className="text-sm text-[var(--color-deep)]/75">
         Your timeline will appear as you log cash.
       </p>
     );
@@ -34,7 +34,7 @@ export function CashTimeline({ transactions, currentCash }: Props) {
               {!isLast && (
                 <span className="absolute left-[9px] top-5 h-[calc(100%-8px)] w-px bg-[var(--color-soft)]/40" />
               )}
-              <span className="relative z-[1] mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--color-deep)] shadow-[0_0_0_4px_rgba(41,76,96,0.12)]">
+              <span className="relative z-[1] mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--color-deep)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-off)]" />
               </span>
               <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-2">
@@ -64,10 +64,10 @@ export function CashTimeline({ transactions, currentCash }: Props) {
               : `+${formatPeso(tx.amount)}`;
         const dot =
           isExpense
-            ? "bg-[var(--color-brown)] shadow-[0_0_0_4px_rgba(139,98,72,0.15)]"
+            ? "bg-[var(--color-brown)]"
             : isSavings
-              ? "bg-[var(--color-soft)] shadow-[0_0_0_4px_rgba(143,175,192,0.25)]"
-              : "bg-[var(--color-deep)] shadow-[0_0_0_4px_rgba(41,76,96,0.12)]";
+              ? "bg-[var(--color-soft)]"
+              : "bg-[var(--color-deep)]";
 
         return (
           <li key={tx.id} className="relative flex gap-3 pb-4">
@@ -90,7 +90,7 @@ export function CashTimeline({ transactions, currentCash }: Props) {
                   {amountText}
                 </p>
               </div>
-              <p className="text-xs text-[var(--color-deep)]/48">
+              <p className="text-[13px] text-[var(--color-deep)]/75">
                 {formatTime(tx.timestamp)}
               </p>
             </div>

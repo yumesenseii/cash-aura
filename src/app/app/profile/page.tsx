@@ -128,20 +128,19 @@ export default function ProfilePage() {
       <PageHeader
         title="Profile"
         subtitle="How you manage your cash companion"
-        eyebrow="You"
       />
 
-      <section className="surface-hero fade-up rounded-[1.75rem] p-5 text-white">
+      <section className="surface-hero fade-up rounded-2xl p-5 text-white">
         <div className="relative z-[1] flex items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold backdrop-blur-sm">
             {initial}
           </div>
           <div className="min-w-0">
-            <p className="text-sm text-white/70">Hi there</p>
+            <p className="text-sm text-white/85">Hi there</p>
             <p className="truncate text-xl font-bold tracking-tight">
               {name || "Cashora friend"}
             </p>
-            <p className="mt-1 text-xs text-white/65">
+            <p className="mt-1 text-[13px] text-white/85">
               ₱ · {allowanceLabel}
               {habits.trackingSince
                 ? ` · Since ${formatLongDate(habits.trackingSince)}`
@@ -157,7 +156,7 @@ export default function ProfilePage() {
       </section>
 
       <Surface className="fade-up p-4">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-deep)]/45">
+        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
           Habit snapshot
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -275,7 +274,7 @@ export default function ProfilePage() {
             </button>
           </div>
         )}
-        <p className="rounded-xl bg-[var(--color-mist)]/50 px-3 py-2 text-xs text-[var(--color-deep)]/60">
+        <p className="rounded-xl bg-[var(--color-mist)]/50 px-3 py-2 text-[13px] text-[var(--color-deep)]/75">
           Currency stays Philippine Peso (₱). Cashora tracks physical cash — not
           a wallet or bank. You can also edit today&apos;s start from Home → Edit
           start.
@@ -289,7 +288,7 @@ export default function ProfilePage() {
             <p className="text-sm font-medium text-[var(--color-deep)]">
               Daily Cash Check
             </p>
-            <p className="mt-0.5 text-xs text-[var(--color-deep)]/50">
+            <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
               In-app evening prompt — no iOS web push
             </p>
           </div>
@@ -314,7 +313,7 @@ export default function ProfilePage() {
 
       <Surface className="fade-up p-5">
         <SectionTitle>Install on iPhone</SectionTitle>
-        <p className="mt-1 text-sm text-[var(--color-deep)]/65">
+        <p className="mt-1 text-sm text-[var(--color-deep)]/75">
           Add Cashora to your Home Screen so it feels like an app.{" "}
           {PRODUCT.safariNote}.
         </p>
@@ -322,7 +321,7 @@ export default function ProfilePage() {
           {COPY.installSteps.map((step, i) => (
             <li key={step} className="flex gap-3 text-sm">
               <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold text-white"
                 style={{ background: "var(--grad-hero)" }}
               >
                 {i + 1}
@@ -341,7 +340,7 @@ export default function ProfilePage() {
 
       <Surface className="fade-up p-5">
         <SectionTitle>Help</SectionTitle>
-        <p className="mt-1 text-sm text-[var(--color-deep)]/60">{COPY.faqTitle}</p>
+        <p className="mt-1 text-sm text-[var(--color-deep)]/75">{COPY.faqTitle}</p>
         <ul className="mt-3 space-y-2">
           {FAQ_ITEMS.map((item, i) => {
             const open = openFaq === i;
@@ -358,12 +357,12 @@ export default function ProfilePage() {
                   <span className="text-sm font-semibold text-[var(--color-deep)]">
                     {item.q}
                   </span>
-                  <span className="text-[var(--color-deep)]/45">
+                  <span className="text-[var(--color-deep)]/75">
                     {open ? "−" : "+"}
                   </span>
                 </button>
                 {open && (
-                  <p className="border-t border-[var(--color-deep)]/8 px-3 pb-3 pt-2 text-sm leading-relaxed text-[var(--color-deep)]/70">
+                  <p className="border-t border-[var(--color-deep)]/8 px-3 pb-3 pt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
                     {item.a}
                   </p>
                 )}
@@ -375,20 +374,20 @@ export default function ProfilePage() {
 
       <Surface className="fade-up p-5">
         <SectionTitle>Data & privacy</SectionTitle>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/70">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
           {PRODUCT.privacy}
         </p>
-        <p className="mt-3 rounded-xl bg-[var(--color-mist)]/55 px-3 py-2 text-sm text-[var(--color-deep)]/70">
+        <p className="mt-3 rounded-xl bg-[var(--color-mist)]/55 px-3 py-2 text-sm text-[var(--color-deep)]/75">
           Your name, cash logs, and goals stay on <strong>this device</strong>{" "}
           until you tap Reset. They are not wiped by normal use or redeploys of
           the same app URL.
         </p>
-        <ul className="mt-3 space-y-1.5 text-sm text-[var(--color-deep)]/65">
+        <ul className="mt-3 space-y-1.5 text-sm text-[var(--color-deep)]/75">
           <li>• Days, transactions, goals, and preferences</li>
           <li>• Stored in this browser / Home Screen app only</li>
           <li>• No account, no cloud sync in this MVP</li>
         </ul>
-        <p className="mt-3 text-xs text-[var(--color-deep)]/45">
+        <p className="mt-3 text-[13px] text-[var(--color-deep)]/75">
           {PRODUCT.disclaimer}
         </p>
         <button
@@ -402,20 +401,20 @@ export default function ProfilePage() {
 
       <Surface className="fade-up p-5">
         <SectionTitle>About Cashora</SectionTitle>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/70">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/75">
           {PRODUCT.about}
         </p>
-        <p className="mt-3 text-sm italic text-[var(--color-deep)]/55">
+        <p className="mt-3 text-sm italic text-[var(--color-deep)]/75">
           {PRODUCT.sticky}
         </p>
-        <p className="mt-2 text-xs text-[var(--color-deep)]/45">
+        <p className="mt-2 text-[13px] text-[var(--color-deep)]/75">
           {PRODUCT.tagline}
         </p>
       </Surface>
 
       <Surface className="fade-up border border-red-200/80 p-5">
         <p className="font-semibold text-red-800">Danger zone</p>
-        <p className="mt-1 text-sm text-[var(--color-deep)]/60">
+        <p className="mt-1 text-sm text-[var(--color-deep)]/75">
           Clears all cash logs, goals, and preferences on this device. This
           cannot be undone — export a backup first if you need it.
         </p>
@@ -439,7 +438,7 @@ export default function ProfilePage() {
         </button>
       </Surface>
 
-      <p className="pb-4 text-center text-xs text-[var(--color-deep)]/40">
+      <p className="pb-4 text-center text-[13px] text-[var(--color-deep)]/75">
         Cashora v0.1.0 · Not a wallet. Not a bank.
       </p>
     </div>
@@ -450,7 +449,7 @@ function QuickLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="cursor-pointer rounded-xl bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+      className="cursor-pointer rounded-xl bg-white/15 px-3 py-1.5 text-[13px] font-semibold text-white transition hover:bg-white/25"
     >
       {label}
     </Link>
@@ -459,7 +458,7 @@ function QuickLink({ href, label }: { href: string; label: string }) {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-deep)]/45">
+    <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
       {children}
     </p>
   );
@@ -476,12 +475,12 @@ function FieldLabel({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+      <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
         {label}
       </span>
       {children}
       {hint && (
-        <span className="mt-1 block text-xs text-[var(--color-deep)]/50">
+        <span className="mt-1 block text-[13px] text-[var(--color-deep)]/75">
           {hint}
         </span>
       )}
@@ -506,14 +505,14 @@ function StatTile({
       : "text-[var(--color-deep)]";
   return (
     <div className="rounded-xl bg-[var(--color-mist)]/50 px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-wide text-[var(--color-deep)]/45">
+      <p className="text-[13px] text-[var(--color-deep)]/75">
         {label}
       </p>
       <p className={`mt-0.5 text-lg font-bold tabular-nums ${valueClass}`}>
         {value}
       </p>
       {hint && (
-        <p className="mt-0.5 text-[10px] text-[var(--color-deep)]/45">{hint}</p>
+        <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">{hint}</p>
       )}
     </div>
   );

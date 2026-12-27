@@ -11,7 +11,7 @@ export function DailyCashCheck({ open, onDone, onAddExpense, onLater }: Props) {
   if (!open) return null;
 
   return (
-    <div className="surface-card fade-up mb-4 rounded-[1.4rem] border border-[var(--color-soft)]/35 p-4">
+    <div className="surface-card fade-up mb-4 rounded-2xl border border-[var(--color-soft)]/35 p-4">
       <div className="flex items-start gap-3">
         <span
           className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
@@ -23,7 +23,7 @@ export function DailyCashCheck({ open, onDone, onAddExpense, onLater }: Props) {
           <p className="text-sm font-semibold text-[var(--color-deep)]">
             Daily Cash Check
           </p>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/70">
+          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
             Did you log everything today? Quick check before you forget.
           </p>
         </div>

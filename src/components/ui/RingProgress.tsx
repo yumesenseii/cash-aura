@@ -9,9 +9,9 @@ type RingProgressProps = {
 };
 
 const TONES = {
-  soft: "#8fafc0",
-  brown: "#8b6248",
-  deep: "#294c60",
+  soft: "#2f78b7",
+  brown: "#87532f",
+  deep: "#143f66",
 };
 
 export function RingProgress({
@@ -28,7 +28,7 @@ export function RingProgress({
   const c = 2 * Math.PI * r;
   const offset = c - (p / 100) * c;
   const color = inverted ? "#fffdf8" : TONES[tone];
-  const track = inverted ? "rgba(255,253,248,0.22)" : "rgba(41,76,96,0.1)";
+  const track = inverted ? "rgba(255,253,248,0.22)" : "#e4eef8";
 
   return (
     <div
@@ -67,8 +67,8 @@ export function RingProgress({
         </span>
         {sublabel && (
           <span
-            className={`text-[10px] ${
-              inverted ? "text-white/70" : "text-[var(--color-deep)]/50"
+            className={`text-[13px] ${
+              inverted ? "text-white/85" : "text-[var(--color-deep)]/75"
             }`}
           >
             {sublabel}

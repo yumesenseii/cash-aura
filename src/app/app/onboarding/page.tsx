@@ -56,7 +56,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-soft)]">
+      <p className="text-[13px] font-semibold text-[var(--color-deep)]/75">
         {PRODUCT.name}
       </p>
 
@@ -65,14 +65,14 @@ export default function OnboardingPage() {
           <h1 className="text-3xl font-bold leading-tight text-[var(--color-deep)]">
             {PRODUCT.tagline}
           </h1>
-          <p className="mt-4 text-[var(--color-deep)]/70">
+          <p className="mt-4 text-[var(--color-deep)]/75">
             Cashora helps you track baon and cash so small spends don&apos;t
             disappear.
           </p>
           <p className="mt-6 text-sm italic text-[var(--color-brown)]">
             {PRODUCT.empathyTagalog}
           </p>
-          <p className="mt-auto pt-10 text-sm text-[var(--color-deep)]/55">
+          <p className="mt-auto pt-10 text-sm text-[var(--color-deep)]/75">
             {PRODUCT.sticky}
           </p>
           <button
@@ -90,13 +90,14 @@ export default function OnboardingPage() {
           <h1 className="text-2xl font-bold text-[var(--color-deep)]">
             Made for real cash days
           </h1>
-          <p className="mt-3 text-[var(--color-deep)]/70">
+          <p className="mt-3 text-[var(--color-deep)]/75">
             Students & young adults who use physical cash.
           </p>
           <ul className="mt-6 space-y-3 text-[var(--color-deep)]">
             {[
               "Daily or weekly allowances",
               "Small everyday spends",
+              "Loans and bills you need to remember",
               "Savings goals that stick",
             ].map((item) => (
               <li
@@ -157,7 +158,7 @@ export default function OnboardingPage() {
           </h1>
           <div className="mt-5 space-y-4">
             <label className="block">
-              <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+              <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
                 What should we call you? (optional)
               </span>
               <input
@@ -168,7 +169,7 @@ export default function OnboardingPage() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+              <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
                 Starting cash today (₱)
               </span>
               <input
@@ -178,7 +179,7 @@ export default function OnboardingPage() {
                 className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-off)] px-4 py-3 text-2xl font-semibold outline-none"
                 placeholder="e.g. 500"
               />
-              <span className="mt-1 block text-xs text-[var(--color-deep)]/50">
+              <span className="mt-1 block text-[13px] text-[var(--color-deep)]/75">
                 How much cash do you have with you right now?
               </span>
             </label>
@@ -186,7 +187,7 @@ export default function OnboardingPage() {
               <p className="text-sm font-semibold text-[var(--color-deep)]">
                 Savings First (optional)
               </p>
-              <p className="mt-1 text-xs text-[var(--color-deep)]/60">
+              <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
                 {PRODUCT.stickyAlt}
               </p>
               <input

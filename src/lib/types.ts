@@ -49,7 +49,53 @@ export interface Transaction {
   note?: string;
   timestamp: string;
   goalId?: string;
+  paymentId?: string;
+  /** For money set aside: the due date it is meant for. */
+  paymentDue?: string;
 }
+
+export type PaymentKind =
+  | "Loan"
+  | "Bill"
+  | "Subscription"
+  | "Borrowed money"
+  | "Other";
+
+export type PaymentRepeat = "none" | "weekly" | "monthly";
+
+export interface PaymentRecord {
+  id: string;
+  dueDate: string;
+  paidOn: string;
+  amount: number;
+  setAside: number;
+  /** The expense logged for the part not covered by set-aside money. */
+  txId?: string;
+}
+
+export interface Payment {
+  id: string;
+  name: string;
+  kind: PaymentKind;
+  /** Amount of each payment. */
+  amount: number;
+  /** The next unpaid due date. */
+  dueDate: string;
+  /** Day of the month it falls on, kept through shorter months. */
+  dueDay: number;
+  repeat: PaymentRepeat;
+  /** Payments still to make. Undefined means it repeats with no end. */
+  paymentsLeft?: number;
+  note?: string;
+  createdAt: string;
+  finishedOn?: string;
+  records: PaymentRecord[];
+}
+
+export type PaymentInput = Pick<
+  Payment,
+  "name" | "kind" | "amount" | "dueDate" | "repeat" | "paymentsLeft" | "note"
+>;
 
 export interface DaySession {
   id: string;
@@ -89,6 +135,7 @@ export interface CashoraState {
   days: DaySession[];
   transactions: Transaction[];
   goals: Goal[];
+  payments: Payment[];
 }
 
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
@@ -108,6 +155,14 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   "Bills",
   "Shopping",
   "Others",
+];
+
+export const PAYMENT_KINDS: PaymentKind[] = [
+  "Loan",
+  "Bill",
+  "Subscription",
+  "Borrowed money",
+  "Other",
 ];
 
 export const HISTORY_BUCKETS: HistoryBucket[] = [
@@ -160,6 +215,7 @@ export function createEmptyState(): CashoraState {
     days: [],
     transactions: [],
     goals: [],
+    payments: [],
   };
 }
 

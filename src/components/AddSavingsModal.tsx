@@ -81,13 +81,13 @@ function SavingsForm({
 
   return (
     <>
-      <p className="mb-4 text-sm text-[var(--color-deep)]/70">
+      <p className="mb-4 text-sm text-[var(--color-deep)]/75">
         Set aside money early — future you will thank you.
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
         {needsStart && <NewDayField value={start} onChange={setStart} />}
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Amount (₱)
           </span>
           <input
@@ -100,7 +100,7 @@ function SavingsForm({
         </label>
         {goals.length > 0 && (
           <label className="block">
-            <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+            <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
               Toward goal
             </span>
             <select
@@ -117,7 +117,7 @@ function SavingsForm({
           </label>
         )}
         <label className="block">
-          <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
+          <span className="mb-1 block text-sm text-[var(--color-deep)]/75">
             Note (optional)
           </span>
           <input

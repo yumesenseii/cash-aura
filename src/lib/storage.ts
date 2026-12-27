@@ -26,6 +26,7 @@ function normalizeState(parsed: Partial<CashoraState>): CashoraState {
     days: Array.isArray(parsed.days) ? parsed.days : [],
     transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
     goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+    payments: Array.isArray(parsed.payments) ? parsed.payments : [],
   };
 }
 

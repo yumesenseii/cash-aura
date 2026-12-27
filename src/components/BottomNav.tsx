@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCashora } from "@/context/CashoraContext";
 import { NAV } from "@/lib/content";
+import { needsAttention } from "@/lib/payments";
 
 function IconHome({ active }: { active: boolean }) {
   return (
@@ -65,17 +67,17 @@ function IconInsights({ active }: { active: boolean }) {
   );
 }
 
-function IconProfile({ active }: { active: boolean }) {
+function IconPayments({ active }: { active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="9" r="3.5" stroke="currentColor" strokeWidth="1.8" />
       <path
-        d="M5.5 19c1.5-3 4-4.5 6.5-4.5S17 16 18.5 19"
+        d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM8 3.5v4M16 3.5v4M4 11h16"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
+        strokeLinejoin="round"
         fill={active ? "currentColor" : "none"}
-        fillOpacity={active ? 0.12 : 0}
+        fillOpacity={active ? 0.16 : 0}
       />
     </svg>
   );
@@ -86,15 +88,19 @@ const ICONS = {
   history: IconHistory,
   goals: IconGoals,
   insights: IconInsights,
-  profile: IconProfile,
+  payments: IconPayments,
 } as const;
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { ready, state, today } = useCashora();
+  const dueSoon = ready
+    ? state.payments.filter((p) => needsAttention(p, today.dayId)).length
+    : 0;
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-deep)]/8 bg-[var(--color-off)]/80 shadow-[0_-8px_30px_rgba(41,76,96,0.06)] backdrop-blur-xl"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-deep)]/8 bg-[var(--color-off)]"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
       <ul className="mx-auto flex max-w-md items-stretch justify-between px-2 pt-2">
@@ -108,14 +114,29 @@ export function BottomNav() {
             <li key={item.id} className="flex-1">
               <Link
                 href={item.href}
-                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-semibold transition-all duration-200 ${
+                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-0 py-1.5 text-[12.5px] font-semibold transition-all duration-200 ${
                   active
-                    ? "bg-[var(--color-mist)]/80 text-[var(--color-deep)]"
-                    : "text-[var(--color-deep)]/40"
+                    ? "bg-[var(--color-mist)] text-[var(--color-deep)]"
+                    : "text-[var(--color-deep)]/75"
                 }`}
               >
-                <Icon active={active} />
-                <span>{item.label}</span>
+                <span className="relative">
+                  <Icon active={active} />
+                  {item.id === "payments" && dueSoon > 0 && (
+                    <span
+                      aria-hidden
+                      className="absolute -right-2.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-brown)] px-1 text-[12px] font-bold leading-none text-white"
+                    >
+                      {dueSoon}
+                    </span>
+                  )}
+                </span>
+                <span>
+                  {item.label}
+                  {item.id === "payments" && dueSoon > 0 && (
+                    <span className="sr-only">, {dueSoon} due soon</span>
+                  )}
+                </span>
               </Link>
             </li>
           );
