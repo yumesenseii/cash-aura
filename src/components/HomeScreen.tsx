@@ -25,13 +25,21 @@ import {
 
 export function HomeScreen() {
   const router = useRouter();
-  const { ready, state, today, addExpense, addSavings, setStartingCash } =
-    useCashora();
+  const {
+    ready,
+    state,
+    today,
+    addExpense,
+    addSavings,
+    setStartingCash,
+    updatePrefs,
+  } = useCashora();
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [savingsOpen, setSavingsOpen] = useState(false);
   const [startingOpen, setStartingOpen] = useState(false);
   const [savingsFirstOpen, setSavingsFirstOpen] = useState(false);
-  const [checkDismissed, setCheckDismissed] = useState(false);
+  // "Later" hides the check for now; "done" is saved for the whole day.
+  const [checkSnoozedOn, setCheckSnoozedOn] = useState("");
 
   useEffect(() => {
     if (!ready) return;
@@ -53,7 +61,8 @@ export function HomeScreen() {
     state.prefs.dailyCheckEnabled &&
     today.hasDay &&
     isEveningForCheck(state.prefs.dailyCheckTime) &&
-    !checkDismissed;
+    state.prefs.dailyCheckDoneOn !== today.dayId &&
+    checkSnoozedOn !== today.dayId;
   const activeGoal = state.goals[0];
   const goalPct = activeGoal
     ? Math.min(
@@ -84,10 +93,10 @@ export function HomeScreen() {
 
       <DailyCashCheck
         open={showCheck}
-        onDone={() => setCheckDismissed(true)}
-        onLater={() => setCheckDismissed(true)}
+        onDone={() => updatePrefs({ dailyCheckDoneOn: today.dayId })}
+        onLater={() => setCheckSnoozedOn(today.dayId)}
         onAddExpense={() => {
-          setCheckDismissed(true);
+          setCheckSnoozedOn(today.dayId);
           setExpenseOpen(true);
         }}
       />
@@ -313,6 +322,7 @@ export function HomeScreen() {
         open={startingOpen}
         onClose={() => setStartingOpen(false)}
         onSubmit={handleStartingSubmit}
+        committed={today.spent + today.saved}
         initialAmount={
           today.hasDay
             ? today.starting

@@ -40,6 +40,12 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 | TC18 | Nav | Bottom navigation | Tap Home, History, Goals, Insights, Profile | Each page opens; nav stays visible (except onboarding) | ☐ PASS ☐ FAIL |
 | TC19 | Identity | Not a bank / wallet | Skim Landing, Home, Profile About/FAQ | Messaging is cash companion; not GCash/Maya/bank/wallet claims | ☐ PASS ☐ FAIL |
 | TC20 | Build | Production build | From project root: `npm run build` | Build completes with exit code 0 and no TypeScript errors | **PASS** |
+| TC21 | Home | Open past midnight | Open + Add Expense before midnight, save it after midnight | Form asks for the new day's starting cash; expense is saved under the new day | ☐ PASS ☐ FAIL |
+| TC22 | Home | Edit starting cash | Log an expense, then timeline → Edit start → new amount | Starting cash stays first in the timeline and keeps its time | ☐ PASS ☐ FAIL |
+| TC23 | Profile | Starting cash needs Save | Tap in and out of Starting cash; then change it and tap Save | Nothing changes until Save; an unstarted day is never started from Profile | ☐ PASS ☐ FAIL |
+| TC24 | Home | Daily Cash Check stays done | After the reminder time tap I'm done → open History → back to Home | Check stays hidden until the next day | ☐ PASS ☐ FAIL |
+| TC25 | Home | Over the cash left | Try to spend, then save, more than Safe to Spend | Expense warns before Save anyway; savings are not allowed | ☐ PASS ☐ FAIL |
+| TC26 | All | Centavos | Log ₱10.50 | Shows ₱10.50 everywhere; whole amounts still show without decimals | ☐ PASS ☐ FAIL |
 
 ---
 
@@ -59,7 +65,7 @@ Manual Pass/Fail tests for the Cashora PWA (physical cash companion — **not** 
 
 ## Automated tests
 
-Unit tests (Vitest) cover core logic in `src/lib/utils.ts`:
+Unit tests (Vitest) cover core logic in `src/lib/utils.ts` and `src/lib/ledger.ts`:
 
 ```bash
 npm test

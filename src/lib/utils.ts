@@ -7,13 +7,39 @@ export function todayId(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Rounds to whole centavos, so 0.1 + 0.2 stays 0.3. */
+export function roundCents(amount: number): number {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+/** Reads a typed amount such as "50", "10.50" or "1,000". Null if invalid. */
+export function parsePeso(raw: string): number | null {
+  const text = raw.replace(/[₱,\s]/g, "");
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) return null;
+  const value = roundCents(Number(text));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** Why an expense goes past the cash left, or null when it fits. */
+export function overCashMessage(amount: number, cashLeft: number): string | null {
+  const over = roundCents(amount - cashLeft);
+  if (over <= 0) return null;
+  if (cashLeft <= 0) {
+    return "You have no cash left for this day. Check the amount, or save it anyway.";
+  }
+  return `This is ${formatPeso(over)} more than the ${formatPeso(cashLeft)} you have left. Check the amount, or save it anyway.`;
+}
+
+/** Shows centavos only when there are any: ₱10, ₱10.50. */
 export function formatPeso(amount: number, symbol = "₱"): string {
-  const abs = Math.abs(amount);
+  const value = roundCents(amount);
+  const abs = Math.abs(value);
+  const digits = Number.isInteger(abs) ? 0 : 2;
   const formatted = abs.toLocaleString("en-PH", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   });
-  if (amount < 0) return `−${symbol}${formatted}`;
+  if (value < 0) return `−${symbol}${formatted}`;
   return `${symbol}${formatted}`;
 }
 
@@ -64,15 +90,37 @@ export function dayTotals(dayId: string, transactions: Transaction[]) {
   const starting =
     txs.find((t) => t.type === "starting")?.amount ??
     txs.filter((t) => t.type === "starting").reduce((s, t) => s + t.amount, 0);
-  const spent = txs
-    .filter((t) => t.type === "expense")
-    .reduce((s, t) => s + t.amount, 0);
-  const saved = txs
-    .filter((t) => t.type === "savings")
-    .reduce((s, t) => s + t.amount, 0);
-  const safeToSpend = starting - spent - saved;
-  const currentCash = starting - spent - saved;
+  const spent = roundCents(
+    txs.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0)
+  );
+  const saved = roundCents(
+    txs.filter((t) => t.type === "savings").reduce((s, t) => s + t.amount, 0)
+  );
+  const safeToSpend = roundCents(starting - spent - saved);
+  const currentCash = safeToSpend;
   return { starting, spent, saved, safeToSpend, currentCash, txs };
+}
+
+/** Oldest first, with starting cash always at the top of the day. */
+export function sortTimeline(transactions: Transaction[]): Transaction[] {
+  const rank = (t: Transaction) => (t.type === "starting" ? 0 : 1);
+  return [...transactions].sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+}
+
+/** Days in a row with a log, counting back from the given day. */
+export function dayStreak(days: DaySession[], fromDayId: string): number {
+  const logged = new Set(days.map((d) => d.date));
+  const cursor = new Date(`${fromDayId}T12:00:00`);
+  let streak = 0;
+  while (logged.has(todayId(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
 }
 
 export function progressPercent(starting: number, spent: number, saved: number) {
@@ -330,10 +378,8 @@ export function goalMilestones(goal: Goal): Milestone[] {
   ];
 }
 
-export function monthStartId(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  return `${y}-${m}-01`;
+export function monthStartId(dayId = todayId()): string {
+  return `${dayId.slice(0, 7)}-01`;
 }
 
 export function formatLongDate(dateStr: string): string {

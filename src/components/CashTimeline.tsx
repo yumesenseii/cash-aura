@@ -1,7 +1,7 @@
 "use client";
 
 import type { Transaction } from "@/lib/types";
-import { formatPeso, formatTime } from "@/lib/utils";
+import { formatPeso, formatTime, sortTimeline } from "@/lib/utils";
 
 type Props = {
   transactions: Transaction[];
@@ -9,9 +9,7 @@ type Props = {
 };
 
 export function CashTimeline({ transactions, currentCash }: Props) {
-  const events = [...transactions].sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-  );
+  const events = sortTimeline(transactions);
 
   if (events.length === 0) {
     return (

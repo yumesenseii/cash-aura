@@ -75,6 +75,8 @@ export interface UserPrefs {
   currencySymbol: "₱";
   dailyCheckTime: string;
   dailyCheckEnabled: boolean;
+  /** Day id of the last Daily Cash Check marked as done. */
+  dailyCheckDoneOn?: string;
   onboardingComplete: boolean;
   installedHintSeen: boolean;
   allowanceRhythm: "daily" | "weekly" | "irregular";

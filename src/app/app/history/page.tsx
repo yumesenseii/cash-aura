@@ -20,6 +20,10 @@ import {
   formatTime,
   mapToHistoryBucket,
   monthStartId,
+  overCashMessage,
+  parsePeso,
+  roundCents,
+  sortTimeline,
   todayId,
   txDescription,
   txIcon,
@@ -219,7 +223,8 @@ function HistoryFilterControl({
 }
 
 export default function HistoryPage() {
-  const { state, updateTransaction, deleteTransaction } = useCashora();
+  const { state, today, updateTransaction, deleteTransaction } = useCashora();
+  const { dayId: currentDay } = today;
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [bucket, setBucket] = useState<HistoryBucket>("All");
@@ -234,18 +239,17 @@ export default function HistoryPage() {
     (query.trim() ? 1 : 0);
 
   const rangeIds = useMemo(() => {
-    const today = todayId();
-    if (dateFilter === "today") return { start: today, end: today };
+    if (dateFilter === "today") return { start: currentDay, end: currentDay };
     if (dateFilter === "week") {
-      const d = new Date();
+      const d = new Date(`${currentDay}T12:00:00`);
       d.setDate(d.getDate() - 6);
-      return { start: todayId(d), end: today };
+      return { start: todayId(d), end: currentDay };
     }
     if (dateFilter === "month") {
-      return { start: monthStartId(), end: today };
+      return { start: monthStartId(currentDay), end: currentDay };
     }
     return { start: "0000-01-01", end: "9999-12-31" };
-  }, [dateFilter]);
+  }, [currentDay, dateFilter]);
 
   const filteredTxs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -291,10 +295,9 @@ export default function HistoryPage() {
   }, [filteredTxs]);
 
   const summary = useMemo(() => {
-    const monthStart = monthStartId();
-    const today = todayId();
+    const monthStart = monthStartId(currentDay);
     const monthTx = state.transactions.filter(
-      (t) => t.dayId >= monthStart && t.dayId <= today
+      (t) => t.dayId >= monthStart && t.dayId <= currentDay
     );
     const spent = monthTx
       .filter((t) => t.type === "expense")
@@ -304,7 +307,7 @@ export default function HistoryPage() {
       .reduce((s, t) => s + t.amount, 0);
     const count = monthTx.filter((t) => t.type !== "starting").length;
     return { spent, saved, count };
-  }, [state.transactions]);
+  }, [currentDay, state.transactions]);
 
   const breakdown = useMemo(() => {
     const expenseTx = filteredTxs.filter((t) => t.type === "expense");
@@ -430,11 +433,7 @@ export default function HistoryPage() {
         <div className="space-y-4">
           {grouped.map(([dayId, txs]) => {
             const totals = dayTotals(dayId, state.transactions);
-            const sorted = [...txs].sort(
-              (a, b) =>
-                new Date(a.timestamp).getTime() -
-                new Date(b.timestamp).getTime()
-            );
+            const sorted = sortTimeline(txs);
             return (
               <Surface key={dayId} className="fade-up overflow-hidden p-0">
                 <div className="border-b border-[var(--color-deep)]/8 px-4 py-3">
@@ -512,6 +511,14 @@ export default function HistoryPage() {
 
       <TransactionDetailModal
         tx={selected}
+        cashLeft={
+          selected
+            ? roundCents(
+                dayTotals(selected.dayId, state.transactions).currentCash +
+                  selected.amount
+              )
+            : 0
+        }
         goals={state.goals}
         editing={editing}
         onEdit={() => setEditing(true)}
@@ -538,8 +545,16 @@ export default function HistoryPage() {
   );
 }
 
+type TransactionPatch = {
+  amount?: number;
+  category?: string;
+  note?: string;
+  goalId?: string | null;
+};
+
 function TransactionDetailModal({
   tx,
+  cashLeft,
   goals,
   editing,
   onEdit,
@@ -549,32 +564,16 @@ function TransactionDetailModal({
   onDelete,
 }: {
   tx: Transaction | null;
+  /** Cash that day without this entry. */
+  cashLeft: number;
   goals: { id: string; name: string }[];
   editing: boolean;
   onEdit: () => void;
   onCancelEdit: () => void;
   onClose: () => void;
-  onSave: (patch: {
-    amount?: number;
-    category?: string;
-    note?: string;
-    goalId?: string | null;
-  }) => void;
+  onSave: (patch: TransactionPatch) => void;
   onDelete: () => void;
 }) {
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("");
-  const [note, setNote] = useState("");
-  const [goalId, setGoalId] = useState("");
-
-  useEffect(() => {
-    if (!tx) return;
-    setAmount(String(tx.amount));
-    setCategory(String(tx.category || ""));
-    setNote(tx.note || "");
-    setGoalId(tx.goalId || "");
-  }, [tx]);
-
   if (!tx) {
     return (
       <Modal open={false} title="Transaction" onClose={onClose}>
@@ -627,93 +626,148 @@ function TransactionDetailModal({
           </div>
         </div>
       ) : (
-        <form
-          className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = Number(amount);
-            if (!value || value <= 0) return;
-            onSave({
-              amount: value,
-              category: category || undefined,
-              note: note.trim() || "",
-              goalId:
-                tx.type === "savings"
-                  ? goalId || null
-                  : undefined,
-            });
-          }}
-        >
-          <label className="block text-sm">
-            <span className="mb-1 block text-[var(--color-deep)]/70">Amount</span>
-            <input
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
-            />
-          </label>
-          {tx.type === "expense" && (
-            <label className="block text-sm">
-              <span className="mb-1 block text-[var(--color-deep)]/70">
-                Category
-              </span>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
-              >
-                {EXPENSE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {tx.type === "savings" && goals.length > 0 && (
-            <label className="block text-sm">
-              <span className="mb-1 block text-[var(--color-deep)]/70">Goal</span>
-              <select
-                value={goalId}
-                onChange={(e) => setGoalId(e.target.value)}
-                className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
-              >
-                <option value="">None</option>
-                {goals.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label className="block text-sm">
-            <span className="mb-1 block text-[var(--color-deep)]/70">Notes</span>
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
-            />
-          </label>
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onCancelEdit}
-              className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2.5 text-sm font-medium"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn-save flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold text-white"
-            >
-              Save
-            </button>
-          </div>
-        </form>
+        <EditTransactionForm
+          key={tx.id}
+          tx={tx}
+          cashLeft={cashLeft}
+          goals={goals}
+          onCancel={onCancelEdit}
+          onSave={onSave}
+        />
       )}
     </Modal>
+  );
+}
+
+function EditTransactionForm({
+  tx,
+  cashLeft,
+  goals,
+  onCancel,
+  onSave,
+}: {
+  tx: Transaction;
+  cashLeft: number;
+  goals: { id: string; name: string }[];
+  onCancel: () => void;
+  onSave: (patch: TransactionPatch) => void;
+}) {
+  const [amount, setAmount] = useState(String(tx.amount));
+  const [category, setCategory] = useState(String(tx.category || ""));
+  const [note, setNote] = useState(tx.note || "");
+  const [goalId, setGoalId] = useState(tx.goalId || "");
+  const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const value = parsePeso(amount);
+    if (value === null) {
+      setError("Enter an amount above zero, like 50 or 10.50.");
+      return;
+    }
+    // Lowering an amount, or changing only the note, is always fine.
+    const over = value > tx.amount ? overCashMessage(value, cashLeft) : null;
+    if (over && tx.type === "savings") {
+      setError(
+        `You had ${formatPeso(Math.max(cashLeft, 0))} to save that day. Enter that or less.`
+      );
+      return;
+    }
+    if (over && !warning) {
+      setWarning(over);
+      return;
+    }
+    onSave({
+      amount: value,
+      category: category || undefined,
+      note: note.trim() || "",
+      goalId: tx.type === "savings" ? goalId || null : undefined,
+    });
+  }
+
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={handleSubmit}
+    >
+      <label className="block text-sm">
+        <span className="mb-1 block text-[var(--color-deep)]/70">Amount</span>
+        <input
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => {
+            setAmount(e.target.value);
+            setError("");
+            setWarning("");
+          }}
+          className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+        />
+      </label>
+      {tx.type === "expense" && (
+        <label className="block text-sm">
+          <span className="mb-1 block text-[var(--color-deep)]/70">
+            Category
+          </span>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+          >
+            {EXPENSE_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {tx.type === "savings" && goals.length > 0 && (
+        <label className="block text-sm">
+          <span className="mb-1 block text-[var(--color-deep)]/70">Goal</span>
+          <select
+            value={goalId}
+            onChange={(e) => setGoalId(e.target.value)}
+            className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+          >
+            <option value="">None</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="block text-sm">
+        <span className="mb-1 block text-[var(--color-deep)]/70">Notes</span>
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+        />
+      </label>
+      {(error || warning) && (
+        <p role="alert" className="text-sm text-red-700">
+          {error || warning}
+        </p>
+      )}
+      <div className="flex gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2.5 text-sm font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="btn-save flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold text-white"
+        >
+          {warning ? "Save anyway" : "Save"}
+        </button>
+      </div>
+    </form>
   );
 }
 

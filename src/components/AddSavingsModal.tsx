@@ -1,58 +1,91 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useCashora } from "@/context/CashoraContext";
 import type { Goal } from "@/lib/types";
+import { formatPeso, parsePeso } from "@/lib/utils";
 import { Modal } from "./Modal";
+import { NewDayField } from "./NewDayField";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   goals: Goal[];
   preferredGoalId?: string;
-  onSubmit: (input: { amount: number; note?: string; goalId?: string }) => void;
+  onSubmit: (input: {
+    amount: number;
+    note?: string;
+    goalId?: string;
+    startingCash?: number;
+  }) => boolean;
 };
 
-export function AddSavingsModal({
-  open,
+export function AddSavingsModal({ open, onClose, ...form }: Props) {
+  return (
+    <Modal open={open} title="Add savings" onClose={onClose}>
+      <SavingsForm onClose={onClose} {...form} />
+    </Modal>
+  );
+}
+
+/** Mounted each time the modal opens, so it always starts fresh. */
+function SavingsForm({
   onClose,
   goals,
   preferredGoalId,
   onSubmit,
-}: Props) {
+}: Omit<Props, "open">) {
+  const { state, today } = useCashora();
+  const needsStart = !today.hasDay;
+  const [start, setStart] = useState(
+    String(state.prefs.defaultStartingCash || "")
+  );
   const [amount, setAmount] = useState("");
-  const [goalId, setGoalId] = useState("");
+  const [goalId, setGoalId] = useState(preferredGoalId || goals[0]?.id || "");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!open) return;
-    setGoalId(preferredGoalId || goals[0]?.id || "");
-  }, [open, preferredGoalId, goals]);
-
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const value = Number(amount);
-    if (!value || value <= 0) {
-      setError("Enter an amount.");
+    const value = parsePeso(amount);
+    if (value === null) {
+      setError("Enter an amount above zero, like 100 or 20.50.");
       return;
     }
-    onSubmit({
+    const startingCash = needsStart ? parsePeso(start) : undefined;
+    if (startingCash === null) {
+      setError("Enter your starting cash for today.");
+      return;
+    }
+    const cashLeft = startingCash ?? today.safeToSpend;
+    if (value > cashLeft) {
+      setError(
+        cashLeft > 0
+          ? `You have ${formatPeso(cashLeft)} left today. Enter that or less.`
+          : "You have no cash left to save today."
+      );
+      return;
+    }
+    const saved = onSubmit({
       amount: value,
       note: note.trim() || undefined,
       goalId: goalId || undefined,
+      startingCash,
     });
-    setAmount("");
-    setNote("");
-    setError("");
+    if (!saved) {
+      setError("It's a new day. Check today's starting cash, then save again.");
+      return;
+    }
     onClose();
   }
 
   return (
-    <Modal open={open} title="Add savings" onClose={onClose}>
+    <>
       <p className="mb-4 text-sm text-[var(--color-deep)]/70">
         Set aside money early — future you will thank you.
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {needsStart && <NewDayField value={start} onChange={setStart} />}
         <label className="block">
           <span className="mb-1 block text-sm text-[var(--color-deep)]/70">
             Amount (₱)
@@ -94,7 +127,7 @@ export function AddSavingsModal({
             className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-[var(--color-deep)] outline-none"
           />
         </label>
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <button
           type="submit"
           className="btn-save w-full cursor-pointer rounded-2xl py-3.5 text-base font-semibold text-white"
@@ -102,6 +135,6 @@ export function AddSavingsModal({
           Save this amount
         </button>
       </form>
-    </Modal>
+    </>
   );
 }

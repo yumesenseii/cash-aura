@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader, Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY, FAQ_ITEMS, PRODUCT } from "@/lib/content";
 import {
+  dayStreak,
   formatLongDate,
   formatPeso,
   lifetimeStats,
   monthStartId,
+  parsePeso,
+  roundCents,
   todayId,
 } from "@/lib/utils";
 
@@ -24,8 +28,10 @@ function sanitizeCashInput(raw: string) {
 }
 
 export default function ProfilePage() {
-  const { state, updatePrefs, resetAll, setStartingCash, today } = useCashora();
+  const { state, updatePrefs, resetAll, setDefaultStartingCash, today } = useCashora();
+  const router = useRouter();
   const { prefs } = state;
+  const { dayId } = today;
   const name = prefs.name?.trim() || "";
   const initial = (name[0] || "C").toUpperCase();
   const life = lifetimeStats(state.transactions, state.days);
@@ -38,41 +44,36 @@ export default function ProfilePage() {
         ? prefs.defaultStartingCash
         : 500;
 
-  const [startingDraft, setStartingDraft] = useState(String(canonicalStarting));
-  const [startingFocused, setStartingFocused] = useState(false);
+  // Null means untouched, so the field keeps showing the current amount.
+  const [startingDraft, setStartingDraft] = useState<string | null>(null);
+  const startingChanged =
+    startingDraft !== null && parsePeso(startingDraft) !== canonicalStarting;
   const [startingError, setStartingError] = useState("");
 
-  useEffect(() => {
-    if (!startingFocused) {
-      setStartingDraft(String(canonicalStarting));
-    }
-  }, [canonicalStarting, startingFocused]);
-
-  function commitStartingCash(raw: string) {
-    const value = Number(raw);
-    if (!raw.trim() || !Number.isFinite(value) || value <= 0) {
-      setStartingError("Enter an amount greater than 0. Field can’t be blank.");
-      setStartingDraft(String(canonicalStarting));
+  function saveStartingCash() {
+    if (!startingChanged) {
+      setStartingDraft(null);
       return;
     }
-    const amount = Math.round(value * 100) / 100;
+    const amount = parsePeso(startingDraft ?? "");
+    if (amount === null) {
+      setStartingError("Enter an amount greater than 0.");
+      return;
+    }
+    const committed = roundCents(today.spent + today.saved);
+    if (today.hasDay && amount < committed) {
+      setStartingError(
+        `You already logged ${formatPeso(committed)} in spending and savings today. Enter that or more, or fix those entries in History.`
+      );
+      return;
+    }
     setStartingError("");
-    setStartingDraft(String(amount));
-    updatePrefs({ defaultStartingCash: amount });
-    setStartingCash(amount);
+    setStartingDraft(null);
+    setDefaultStartingCash(amount);
   }
 
   const habits = useMemo(() => {
-    const daySet = new Set(state.days.map((d) => d.date));
-    let streak = 0;
-    const cursor = new Date();
-    for (;;) {
-      const id = todayId(cursor);
-      if (daySet.has(id)) {
-        streak += 1;
-        cursor.setDate(cursor.getDate() - 1);
-      } else break;
-    }
+    const streak = dayStreak(state.days, dayId);
 
     const activeGoals = state.goals.filter(
       (g) => g.currentSaved < g.targetAmount
@@ -80,14 +81,13 @@ export default function ProfilePage() {
     const flow = life.spent + life.saved;
     const saveRatio = flow > 0 ? Math.round((life.saved / flow) * 100) : 0;
 
-    const monthStart = monthStartId();
-    const today = todayId();
+    const monthStart = monthStartId(dayId);
     const monthSaved = state.transactions
       .filter(
         (t) =>
           t.type === "savings" &&
           t.dayId >= monthStart &&
-          t.dayId <= today
+          t.dayId <= dayId
       )
       .reduce((s, t) => s + t.amount, 0);
 
@@ -102,7 +102,7 @@ export default function ProfilePage() {
       monthSaved,
       trackingSince: oldest?.date,
     };
-  }, [state.days, state.goals, state.transactions, life.spent, life.saved]);
+  }, [dayId, state.days, state.goals, state.transactions, life.spent, life.saved]);
 
   const allowanceLabel =
     prefs.allowanceRhythm === "weekly"
@@ -227,37 +227,54 @@ export default function ProfilePage() {
         <SectionTitle>Cash defaults</SectionTitle>
         <FieldLabel
           label="Starting cash (₱)"
-          hint="Updates Home for today, and is saved as your default for new days"
+          hint={
+            today.hasDay
+              ? "Updates Home for today, and is saved as your default for new days"
+              : "Saved as your default for new days"
+          }
         >
           <input
             inputMode="decimal"
             type="text"
             autoComplete="off"
-            value={startingDraft}
-            onFocus={() => {
-              setStartingFocused(true);
-              setStartingError("");
-            }}
+            value={startingDraft ?? String(canonicalStarting)}
             onChange={(e) => {
               setStartingDraft(sanitizeCashInput(e.target.value));
               if (startingError) setStartingError("");
             }}
-            onBlur={() => {
-              setStartingFocused(false);
-              commitStartingCash(startingDraft);
-            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.currentTarget.blur();
-              }
+              if (e.key === "Enter") saveStartingCash();
             }}
             aria-invalid={Boolean(startingError)}
             className={inputClass}
           />
         </FieldLabel>
         {startingError ? (
-          <p className="text-sm text-red-700">{startingError}</p>
+          <p role="alert" className="text-sm text-red-700">
+            {startingError}
+          </p>
         ) : null}
+        {startingChanged && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setStartingDraft(null);
+                setStartingError("");
+              }}
+              className="flex-1 cursor-pointer rounded-xl bg-[var(--color-mist)] py-2.5 text-sm font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={saveStartingCash}
+              className="btn-save flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold text-white"
+            >
+              Save
+            </button>
+          </div>
+        )}
         <p className="rounded-xl bg-[var(--color-mist)]/50 px-3 py-2 text-xs text-[var(--color-deep)]/60">
           Currency stays Philippine Peso (₱). Cashora tracks physical cash — not
           a wallet or bank. You can also edit today&apos;s start from Home → Edit
@@ -414,7 +431,7 @@ export default function ProfilePage() {
             );
             if (!second) return;
             resetAll();
-            window.location.href = "/app/onboarding";
+            router.replace("/app/onboarding");
           }}
           className="mt-3 cursor-pointer rounded-xl bg-gradient-to-r from-red-700 to-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(185,28,28,0.25)] transition hover:opacity-90"
         >

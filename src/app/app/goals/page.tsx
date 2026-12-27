@@ -20,34 +20,33 @@ import {
   goalRemaining,
   monthStartId,
   savingsPace,
-  todayId,
 } from "@/lib/utils";
 
 export default function GoalsPage() {
-  const { state, createGoal, updateGoal, deleteGoal, addSavings } =
+  const { state, today, createGoal, updateGoal, deleteGoal, addSavings } =
     useCashora();
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [savingsOpen, setSavingsOpen] = useState(false);
   const [activeGoalId, setActiveGoalId] = useState<string | undefined>();
 
+  const { dayId } = today;
   const overview = useMemo(() => {
     const totalSaved = state.goals.reduce((s, g) => s + g.currentSaved, 0);
     const active = state.goals.filter(
       (g) => g.currentSaved < g.targetAmount
     ).length;
-    const monthStart = monthStartId();
-    const today = todayId();
+    const monthStart = monthStartId(dayId);
     const savedThisMonth = state.transactions
       .filter(
         (t) =>
           t.type === "savings" &&
           t.dayId >= monthStart &&
-          t.dayId <= today
+          t.dayId <= dayId
       )
       .reduce((s, t) => s + t.amount, 0);
     return { totalSaved, active, savedThisMonth };
-  }, [state.goals, state.transactions]);
+  }, [dayId, state.goals, state.transactions]);
 
   const activeGoals = state.goals.filter(
     (g) => g.currentSaved < g.targetAmount

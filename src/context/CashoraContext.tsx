@@ -4,12 +4,26 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { clearState, loadState, saveState } from "@/lib/storage";
+import { tickClock, useDayId } from "@/lib/clock";
+import {
+  adjustGoalSaved,
+  applyDefaultStartingCash,
+  applyExpense,
+  applySavings,
+  applyStartingCash,
+  type LogInput,
+} from "@/lib/ledger";
+import {
+  getServerState,
+  getState,
+  resetState,
+  subscribeState,
+  updateState,
+} from "@/lib/store";
 import type {
   CashoraState,
   CreateGoalInput,
@@ -34,12 +48,14 @@ type CashoraContextValue = {
     saveFirstAmount?: number;
   }) => void;
   setStartingCash: (amount: number) => void;
-  addExpense: (input: {
-    amount: number;
-    category: ExpenseCategory | string;
-    note?: string;
-  }) => void;
-  addSavings: (input: { amount: number; note?: string; goalId?: string }) => void;
+  /** Saves the default. Also updates today, but never starts a new day. */
+  setDefaultStartingCash: (amount: number) => void;
+  /** False means it was not saved: today has no starting cash yet. */
+  addExpense: (
+    input: LogInput & { category: ExpenseCategory | string }
+  ) => boolean;
+  /** False means it was not saved: today has no starting cash yet. */
+  addSavings: (input: LogInput & { goalId?: string }) => boolean;
   createGoal: (input: CreateGoalInput) => void;
   updateGoal: (id: string, patch: Partial<Goal>) => void;
   deleteGoal: (id: string) => void;
@@ -48,93 +64,22 @@ type CashoraContextValue = {
   updatePrefs: (patch: Partial<UserPrefs>) => void;
   dismissInstallHint: () => void;
   resetAll: () => void;
-  ensureToday: (startingCash: number) => void;
 };
+
+const EMPTY_STATE = createEmptyState();
 
 const CashoraContext = createContext<CashoraContextValue | null>(null);
 
-function adjustGoalSaved(
-  goals: Goal[],
-  goalId: string | undefined,
-  delta: number
-): Goal[] {
-  if (!goalId || !delta) return goals;
-  return goals.map((g) =>
-    g.id === goalId
-      ? { ...g, currentSaved: Math.max(0, g.currentSaved + delta) }
-      : g
-  );
-}
-
 export function CashoraProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<CashoraState>(createEmptyState);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    // Load once; never overwrite localStorage with the empty bootstrap state.
-    const loaded = loadState();
-    setState(loaded);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    saveState(state);
-  }, [state, ready]);
-
-  const persist = useCallback((updater: (prev: CashoraState) => CashoraState) => {
-    setState((prev) => updater(prev));
-  }, []);
-
-  const ensureToday = useCallback(
-    (startingCash: number) => {
-      const dayId = todayId();
-      persist((prev) => {
-        const exists = prev.days.some((d) => d.id === dayId);
-        if (exists) {
-          return {
-            ...prev,
-            days: prev.days.map((d) =>
-              d.id === dayId ? { ...d, startingCash } : d
-            ),
-            transactions: [
-              ...prev.transactions.filter(
-                (t) => !(t.dayId === dayId && t.type === "starting")
-              ),
-              {
-                id: uid("tx"),
-                dayId,
-                type: "starting" as const,
-                amount: startingCash,
-                timestamp: new Date().toISOString(),
-                category: "Starting",
-              },
-            ],
-          };
-        }
-        const now = new Date().toISOString();
-        return {
-          ...prev,
-          days: [
-            ...prev.days,
-            { id: dayId, date: dayId, startingCash, createdAt: now },
-          ],
-          transactions: [
-            ...prev.transactions,
-            {
-              id: uid("tx"),
-              dayId,
-              type: "starting" as const,
-              amount: startingCash,
-              timestamp: now,
-              category: "Starting",
-            },
-          ],
-        };
-      });
-    },
-    [persist]
+  const loaded = useSyncExternalStore(
+    subscribeState,
+    getState,
+    getServerState
   );
+  const ready = loaded !== null;
+  const state = loaded ?? EMPTY_STATE;
+  const dayId = useDayId();
+  const persist = updateState;
 
   const completeOnboarding: CashoraContextValue["completeOnboarding"] =
     useCallback(
@@ -199,58 +144,25 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
       [persist]
     );
 
-  const addExpense: CashoraContextValue["addExpense"] = useCallback(
-    ({ amount, category, note }) => {
-      const dayId = todayId();
-      persist((prev) => {
-        if (!prev.days.some((d) => d.id === dayId)) return prev;
-        return {
-          ...prev,
-          transactions: [
-            ...prev.transactions,
-            {
-              id: uid("tx"),
-              dayId,
-              type: "expense",
-              amount,
-              category,
-              note,
-              timestamp: new Date().toISOString(),
-            },
-          ],
-        };
-      });
-    },
-    [persist]
-  );
+  const addExpense: CashoraContextValue["addExpense"] = useCallback((input) => {
+    const next = applyExpense(getState(), input);
+    if (!next) {
+      tickClock(); // the day changed while the form was open
+      return false;
+    }
+    updateState(() => next);
+    return true;
+  }, []);
 
-  const addSavings: CashoraContextValue["addSavings"] = useCallback(
-    ({ amount, note, goalId }) => {
-      const dayId = todayId();
-      persist((prev) => {
-        if (!prev.days.some((d) => d.id === dayId)) return prev;
-        const targetGoalId = goalId ?? prev.goals[0]?.id;
-        return {
-          ...prev,
-          goals: adjustGoalSaved(prev.goals, targetGoalId, amount),
-          transactions: [
-            ...prev.transactions,
-            {
-              id: uid("tx"),
-              dayId,
-              type: "savings",
-              amount,
-              category: "Savings",
-              note,
-              goalId: targetGoalId,
-              timestamp: new Date().toISOString(),
-            },
-          ],
-        };
-      });
-    },
-    [persist]
-  );
+  const addSavings: CashoraContextValue["addSavings"] = useCallback((input) => {
+    const next = applySavings(getState(), input);
+    if (!next) {
+      tickClock(); // the day changed while the form was open
+      return false;
+    }
+    updateState(() => next);
+    return true;
+  }, []);
 
   const createGoal = useCallback(
     (input: CreateGoalInput) => {
@@ -390,22 +302,23 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
     updatePrefs({ installedHintSeen: true });
   }, [updatePrefs]);
 
-  const resetAll = useCallback(() => {
-    clearState();
-    setState(createEmptyState());
-  }, []);
+  const resetAll = resetState;
 
   const setStartingCash = useCallback(
-    (amount: number) => ensureToday(amount),
-    [ensureToday]
+    (amount: number) => persist((prev) => applyStartingCash(prev, amount)),
+    [persist]
+  );
+
+  const setDefaultStartingCash = useCallback(
+    (amount: number) => persist((prev) => applyDefaultStartingCash(prev, amount)),
+    [persist]
   );
 
   const today = useMemo(() => {
-    const dayId = todayId();
     const hasDay = state.days.some((d) => d.id === dayId);
     const totals = dayTotals(dayId, state.transactions);
     return { ...totals, dayId, hasDay };
-  }, [state.days, state.transactions]);
+  }, [dayId, state.days, state.transactions]);
 
   const value: CashoraContextValue = {
     ready,
@@ -413,6 +326,7 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
     today,
     completeOnboarding,
     setStartingCash,
+    setDefaultStartingCash,
     addExpense,
     addSavings,
     createGoal,
@@ -423,7 +337,6 @@ export function CashoraProvider({ children }: { children: ReactNode }) {
     updatePrefs,
     dismissInstallHint,
     resetAll,
-    ensureToday,
   };
 
   return (

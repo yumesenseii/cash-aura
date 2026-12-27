@@ -8,6 +8,7 @@ import { useCashora } from "@/context/CashoraContext";
 import { COPY } from "@/lib/content";
 import {
   buildInsightNarrative,
+  dayStreak,
   formatDayLabel,
   formatPeso,
   rangeTotals,
@@ -15,10 +16,11 @@ import {
 } from "@/lib/utils";
 
 export default function InsightsPage() {
-  const { state } = useCashora();
+  const { ready, state, today } = useCashora();
+  const { dayId } = today;
 
   const insights = useMemo(() => {
-    const now = new Date();
+    const now = new Date(`${dayId}T12:00:00`);
     const weekPoints: {
       label: string;
       dayId: string;
@@ -85,16 +87,7 @@ export default function InsightsPage() {
     const daysWithSpend = weekPoints.filter((p) => p.spent > 0).length || 1;
     const avgDailySpend = spent / Math.max(daysWithSpend, 1);
 
-    const daySet = new Set(state.days.map((d) => d.date));
-    let streak = 0;
-    const cursor = new Date();
-    for (;;) {
-      const id = todayId(cursor);
-      if (daySet.has(id)) {
-        streak += 1;
-        cursor.setDate(cursor.getDate() - 1);
-      } else break;
-    }
+    const streak = dayStreak(state.days, dayId);
 
     const narrative = buildInsightNarrative({
       spent,
@@ -125,7 +118,15 @@ export default function InsightsPage() {
       weekEnd,
       prevWeek,
     };
-  }, [state.days, state.transactions]);
+  }, [dayId, state.days, state.transactions]);
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-[var(--color-deep)]/50">
+        Loading…
+      </div>
+    );
+  }
 
   const maxCat = Math.max(...insights.topCategories.map(([, a]) => a), 1);
 

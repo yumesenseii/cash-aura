@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCashora } from "@/context/CashoraContext";
 import { PRODUCT } from "@/lib/content";
+import { parsePeso } from "@/lib/utils";
 
 const STEPS = 4;
 
@@ -29,12 +30,16 @@ export default function OnboardingPage() {
   }
 
   function finish() {
-    const start = Number(startingCash);
-    if (!start || start <= 0) {
+    const start = parsePeso(startingCash);
+    if (start === null) {
       setError("Enter your starting cash.");
       return;
     }
-    const saveAmt = Number(saveFirst) || 0;
+    const saveAmt = saveFirst.trim() ? parsePeso(saveFirst) : 0;
+    if (saveAmt === null) {
+      setError("Check the savings amount.");
+      return;
+    }
     if (saveAmt > start) {
       setError("Savings can't be more than starting cash.");
       return;
@@ -43,7 +48,7 @@ export default function OnboardingPage() {
       name,
       startingCash: start,
       goalName: goalName.trim() || undefined,
-      goalTarget: Number(goalTarget) || undefined,
+      goalTarget: parsePeso(goalTarget) ?? undefined,
       saveFirstAmount: saveAmt || undefined,
     });
     router.replace("/app");
