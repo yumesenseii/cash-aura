@@ -1,5 +1,7 @@
 "use client";
 
+import { SectionHead, Surface, textAction } from "@/components/ui/Surface";
+
 type Props = {
   open: boolean;
   onDone: () => void;
@@ -11,46 +13,32 @@ export function DailyCashCheck({ open, onDone, onAddExpense, onLater }: Props) {
   if (!open) return null;
 
   return (
-    <div className="surface-card fade-up mb-4 rounded-2xl border border-[var(--color-soft)]/35 p-4">
-      <div className="flex items-start gap-3">
-        <span
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
-          style={{ background: "var(--grad-hero)" }}
-        >
-          ✓
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-[var(--color-deep)]">
-            Daily Cash Check
-          </p>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-            Did you log everything today? Quick check before you forget.
-          </p>
-        </div>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onDone}
-          className="btn-save cursor-pointer rounded-xl px-3 py-2 text-sm font-medium text-white"
-        >
-          I&apos;m done
-        </button>
+    <Surface>
+      <SectionHead
+        title="Daily Cash Check"
+        sub="Did you log everything today?"
+        action={
+          <button type="button" onClick={onLater} className={textAction}>
+            Later
+          </button>
+        }
+      />
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={onAddExpense}
-          className="btn-expense cursor-pointer rounded-xl px-3 py-2 text-sm font-medium text-white"
+          className="min-h-12 cursor-pointer rounded-xl bg-[var(--color-tan)] px-2 text-sm font-semibold text-[#4f2f1a]"
         >
-          Add missing expense
+          Add missing
         </button>
         <button
           type="button"
-          onClick={onLater}
-          className="cursor-pointer rounded-xl bg-[var(--color-mist)] px-3 py-2 text-sm font-medium text-[var(--color-deep)] transition hover:opacity-80"
+          onClick={onDone}
+          className="btn-save min-h-12 cursor-pointer rounded-xl px-2 text-sm font-semibold text-white"
         >
-          Remind me later
+          I&apos;m done
         </button>
       </div>
-    </div>
+    </Surface>
   );
 }

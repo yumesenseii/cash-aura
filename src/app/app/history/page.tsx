@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Modal } from "@/components/Modal";
 import { TxIcon } from "@/components/ui/TxIcon";
-import { PageHeader, Surface } from "@/components/ui/Surface";
+import { PageHero } from "@/components/PageHero";
+import { SectionHead, Surface } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY } from "@/lib/content";
 import {
@@ -143,7 +144,7 @@ function HistoryFilterControl({
         <div
           role="dialog"
           aria-label="History filters"
-          className="absolute right-0 z-30 mt-2 w-[min(calc(100vw-2rem),19.5rem)] space-y-3 rounded-2xl border border-[var(--color-deep)]/10 bg-[var(--color-off)] p-3 shadow-[var(--shadow-lift)]"
+          className="absolute right-0 z-30 mt-2 w-[min(calc(100vw-2rem),19.5rem)] space-y-3 rounded-2xl border border-[var(--color-deep)]/10 bg-[var(--color-off)] p-4 text-[var(--color-deep)] shadow-[var(--shadow-lift)]"
         >
           <div>
             <FilterLabel>Period</FilterLabel>
@@ -178,7 +179,7 @@ function HistoryFilterControl({
             <select
               value={bucket}
               onChange={(e) => setBucket(e.target.value as HistoryBucket)}
-              className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/10 bg-[var(--color-cream)]/90 px-3 py-2 text-sm font-medium text-[var(--color-deep)] outline-none focus:border-[var(--color-soft)]"
+              className="field cursor-pointer"
             >
               {HISTORY_BUCKETS.map((b) => (
                 <option key={b} value={b}>
@@ -194,7 +195,7 @@ function HistoryFilterControl({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search transactions"
-              className="w-full rounded-xl border border-[var(--color-deep)]/10 bg-[var(--color-cream)]/90 px-3 py-2 text-sm text-[var(--color-deep)] outline-none focus:border-[var(--color-soft)]"
+              className="field"
             />
           </div>
 
@@ -280,7 +281,7 @@ export default function HistoryPage() {
       })
       .sort(
         (a, b) =>
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
       );
   }, [state.transactions, rangeIds, typeFilter, bucket, query]);
 
@@ -297,7 +298,7 @@ export default function HistoryPage() {
   const summary = useMemo(() => {
     const monthStart = monthStartId(currentDay);
     const monthTx = state.transactions.filter(
-      (t) => t.dayId >= monthStart && t.dayId <= currentDay
+      (t) => t.dayId >= monthStart && t.dayId <= currentDay,
     );
     const spent = monthTx
       .filter((t) => t.type === "expense")
@@ -331,10 +332,9 @@ export default function HistoryPage() {
     : null;
 
   return (
-    <div className="space-y-4">
-      <PageHeader
+    <div>
+      <PageHero
         title="History"
-        subtitle="Where did your cash go?"
         action={
           <HistoryFilterControl
             dateFilter={dateFilter}
@@ -354,158 +354,128 @@ export default function HistoryPage() {
             }}
           />
         }
+        label="Spent this month"
+        amount={summary.spent}
+        stats={[
+          { label: "Saved", value: formatPeso(summary.saved) },
+          { label: "Entries", value: String(summary.count) },
+          { label: "Cash now", value: formatPeso(today.currentCash) },
+        ]}
       />
 
-      <Surface className="fade-up p-4">
-        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
-          This month
-        </p>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Total spent
-            </p>
-            <p className="font-bold tabular-nums text-[var(--color-brown)]">
-              {formatPeso(summary.spent)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Total saved
-            </p>
-            <p className="font-bold tabular-nums text-[var(--color-deep)]">
-              {formatPeso(summary.saved)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Transactions
-            </p>
-            <p className="font-bold text-[var(--color-deep)]">{summary.count}</p>
-          </div>
-        </div>
-      </Surface>
-
-      {breakdown.length > 0 && (
-        <Surface className="fade-up p-4">
-          <p className="text-sm font-semibold text-[var(--color-deep)]">
-            Spending breakdown
-          </p>
-          <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
-            Based on current filters
-          </p>
-          <ul className="mt-3 space-y-2.5">
-            {breakdown.slice(0, 6).map((row) => (
-              <li key={row.name}>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="text-[var(--color-deep)]">{row.name}</span>
-                  <span className="tabular-nums text-[var(--color-deep)]">
-                    {formatPeso(row.amount)} · {row.pct}%
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[var(--color-brown)]"
-                    style={{ width: `${row.pct}%` }}
+      <div className="stagger space-y-4">
+        {grouped.length === 0 ? (
+          <Surface>
+            <SectionHead
+              title={COPY.historyEmpty}
+              sub={COPY.historyEmptyHint}
+            />
+            <Link
+              href="/app"
+              className="btn-save flex min-h-12 cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-white"
+            >
+              Log cash on Home
+            </Link>
+          </Surface>
+        ) : (
+          <div className="space-y-4">
+            {grouped.map(([dayId, txs]) => {
+              const totals = dayTotals(dayId, state.transactions);
+              const sorted = sortTimeline(txs);
+              return (
+                <Surface key={dayId}>
+                  <SectionHead
+                    title={formatDayLabel(dayId)}
+                    sub={formatLongDate(dayId)}
                   />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Surface>
-      )}
+                  <div>
+                    <div className="flex items-center justify-between py-2 text-sm">
+                      <span className="font-medium text-[var(--color-deep)]">
+                        Starting Cash
+                      </span>
+                      <span className="font-semibold tabular-nums text-[var(--color-deep)]">
+                        {formatPeso(totals.starting)}
+                      </span>
+                    </div>
 
-      {grouped.length === 0 ? (
-        <Surface className="p-6 text-center">
-          <p className="text-[var(--color-deep)]/75">{COPY.historyEmpty}</p>
-          <p className="mt-2 text-sm text-[var(--color-deep)]/75">
-            {COPY.historyEmptyHint}
-          </p>
-          <Link
-            href="/app"
-            className="btn-save mt-4 inline-flex cursor-pointer rounded-2xl px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Log cash on Home
-          </Link>
-        </Surface>
-      ) : (
-        <div className="space-y-4">
-          {grouped.map(([dayId, txs]) => {
-            const totals = dayTotals(dayId, state.transactions);
-            const sorted = sortTimeline(txs);
-            return (
-              <Surface key={dayId} className="fade-up overflow-hidden p-0">
-                <div className="border-b border-[var(--color-deep)]/8 px-4 py-3">
-                  <p className="font-semibold text-[var(--color-deep)]">
-                    {formatDayLabel(dayId)}
-                  </p>
-                  <p className="text-[13px] text-[var(--color-deep)]/75">
-                    {formatLongDate(dayId)}
-                  </p>
-                </div>
-
-                <div className="space-y-1 px-2 py-2">
-                  <div className="flex items-center justify-between rounded-xl px-2 py-2 text-sm">
-                    <span className="font-medium text-[var(--color-deep)]">
-                      Starting Cash
-                    </span>
-                    <span className="font-semibold tabular-nums text-[var(--color-deep)]">
-                      {formatPeso(totals.starting)}
-                    </span>
-                  </div>
-
-                  {sorted
-                    .filter((t) => t.type !== "starting")
-                    .map((tx) => (
-                      <button
-                        key={tx.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(tx.id);
-                          setEditing(false);
-                        }}
-                        className="flex w-full cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[var(--color-mist)]/50"
-                      >
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-mist)] text-base">
-                          <TxIcon tx={tx} />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-start justify-between gap-2">
-                            <span className="font-medium text-[var(--color-deep)]">
-                              {txDescription(tx)}
+                    {sorted
+                      .filter((t) => t.type !== "starting")
+                      .map((tx) => (
+                        <button
+                          key={tx.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedId(tx.id);
+                            setEditing(false);
+                          }}
+                          className="flex w-full cursor-pointer items-center gap-3 border-t border-[var(--color-mist)] py-3 text-left"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-mist)] text-base">
+                            <TxIcon tx={tx} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-start justify-between gap-2">
+                              <span className="font-medium text-[var(--color-deep)]">
+                                {txDescription(tx)}
+                              </span>
+                              <span
+                                className={`shrink-0 font-semibold tabular-nums ${
+                                  tx.type === "expense"
+                                    ? "text-[var(--color-brown)]"
+                                    : "text-[var(--color-deep)]"
+                                }`}
+                              >
+                                {tx.type === "expense" ? "−" : "+"}
+                                {formatPeso(tx.amount)}
+                              </span>
                             </span>
-                            <span
-                              className={`shrink-0 font-semibold tabular-nums ${
-                                tx.type === "expense"
-                                  ? "text-[var(--color-brown)]"
-                                  : "text-[var(--color-deep)]"
-                              }`}
-                            >
-                              {tx.type === "expense" ? "−" : "+"}
-                              {formatPeso(tx.amount)}
+                            <span className="mt-0.5 block text-[13px] text-[var(--color-deep)]/75">
+                              {formatTime(tx.timestamp)} ·{" "}
+                              {mapToHistoryBucket(tx)}
                             </span>
                           </span>
-                          <span className="mt-0.5 block text-[13px] text-[var(--color-deep)]/75">
-                            {formatTime(tx.timestamp)} · {mapToHistoryBucket(tx)}
-                                          </span>
-                        </span>
-                      </button>
-                    ))}
+                        </button>
+                      ))}
 
-                  <div className="flex items-center justify-between rounded-xl bg-[var(--color-mist)]/40 px-2 py-2 text-sm">
-                    <span className="font-semibold text-[var(--color-deep)]">
-                      Ending Cash
-                    </span>
-                    <span className="font-bold tabular-nums text-[var(--color-deep)]">
-                      {formatPeso(totals.currentCash)}
+                    <div className="flex items-center justify-between border-t border-[var(--color-mist)] pt-3">
+                      <span className="font-semibold text-[var(--color-deep)]">
+                        Ending Cash
+                      </span>
+                      <span className="font-bold tabular-nums text-[var(--color-deep)]">
+                        {formatPeso(totals.currentCash)}
+                      </span>
+                    </div>
+                  </div>
+                </Surface>
+              );
+            })}
+          </div>
+        )}
+
+        {breakdown.length > 0 && (
+          <Surface>
+            <SectionHead title="Where it went" sub="Based on your filters" />
+            <ul className="space-y-3">
+              {breakdown.slice(0, 6).map((row) => (
+                <li key={row.name}>
+                  <div className="mb-1 flex items-center justify-between text-sm">
+                    <span className="text-[var(--color-deep)]">{row.name}</span>
+                    <span className="tabular-nums text-[var(--color-deep)]">
+                      {formatPeso(row.amount)} · {row.pct}%
                     </span>
                   </div>
-                </div>
-              </Surface>
-            );
-          })}
-        </div>
-      )}
+                  <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
+                    <div
+                      className="grow h-full rounded-full bg-[image:var(--grad-brown)]"
+                      style={{ width: `${row.pct}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Surface>
+        )}
+      </div>
 
       <TransactionDetailModal
         tx={selected}
@@ -513,7 +483,7 @@ export default function HistoryPage() {
           selected
             ? roundCents(
                 dayTotals(selected.dayId, state.transactions).currentCash +
-                  selected.amount
+                  selected.amount,
               )
             : 0
         }
@@ -668,7 +638,7 @@ function EditTransactionForm({
     const over = value > tx.amount ? overCashMessage(value, cashLeft) : null;
     if (over && tx.type === "savings") {
       setError(
-        `You had ${formatPeso(Math.max(cashLeft, 0))} to save that day. Enter that or less.`
+        `You had ${formatPeso(Math.max(cashLeft, 0))} to save that day. Enter that or less.`,
       );
       return;
     }
@@ -685,10 +655,7 @@ function EditTransactionForm({
   }
 
   return (
-    <form
-      className="space-y-3"
-      onSubmit={handleSubmit}
-    >
+    <form className="space-y-3" onSubmit={handleSubmit}>
       <label className="block text-sm">
         <span className="mb-1 block text-[var(--color-deep)]/75">Amount</span>
         <input
@@ -699,7 +666,7 @@ function EditTransactionForm({
             setError("");
             setWarning("");
           }}
-          className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+          className="field"
         />
       </label>
       {tx.type === "expense" && (
@@ -710,7 +677,7 @@ function EditTransactionForm({
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+            className="field cursor-pointer"
           >
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -726,7 +693,7 @@ function EditTransactionForm({
           <select
             value={goalId}
             onChange={(e) => setGoalId(e.target.value)}
-            className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+            className="field cursor-pointer"
           >
             <option value="">None</option>
             {goals.map((g) => (
@@ -742,7 +709,7 @@ function EditTransactionForm({
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+          className="field"
         />
       </label>
       {(error || warning) && (

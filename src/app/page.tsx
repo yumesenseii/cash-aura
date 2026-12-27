@@ -13,7 +13,7 @@ export default function LandingPage() {
         }}
       >
         <div className="flex flex-1 flex-col">
-          <section className="blue-field pb-7">
+          <section className="hero">
             <h1 className="text-5xl font-bold tracking-tight">{PRODUCT.name}</h1>
             <p className="mt-3 text-xl font-semibold leading-snug">
               {COPY.landingHeadline}

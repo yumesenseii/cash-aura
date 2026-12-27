@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCashora } from "@/context/CashoraContext";
+import { SafeWallet } from "@/components/SafeWallet";
 import { PRODUCT } from "@/lib/content";
 import { parsePeso } from "@/lib/utils";
 
@@ -69,16 +70,17 @@ export default function OnboardingPage() {
             Cashora helps you track baon and cash so small spends don&apos;t
             disappear.
           </p>
-          <p className="mt-6 text-sm italic text-[var(--color-brown)]">
+          <p className="mb-6 mt-6 text-sm italic text-[var(--color-brown)]">
             {PRODUCT.empathyTagalog}
           </p>
+          <SafeWallet amount={500} label="Safe to Spend" note="Example" />
           <p className="mt-auto pt-10 text-sm text-[var(--color-deep)]/75">
             {PRODUCT.sticky}
           </p>
           <button
             type="button"
             onClick={next}
-            className="mt-6 w-full cursor-pointer rounded-2xl bg-[var(--color-deep)] py-3.5 font-semibold text-white transition hover:opacity-90"
+            className="mt-6 w-full cursor-pointer btn-save rounded-2xl py-3.5 font-semibold text-white transition hover:opacity-90"
           >
             Get started
           </button>
@@ -111,7 +113,7 @@ export default function OnboardingPage() {
           <button
             type="button"
             onClick={next}
-            className="mt-auto w-full cursor-pointer rounded-2xl bg-[var(--color-deep)] py-3.5 font-semibold text-white transition hover:opacity-90"
+            className="mt-auto w-full cursor-pointer btn-save rounded-2xl py-3.5 font-semibold text-white transition hover:opacity-90"
           >
             Continue
           </button>
@@ -144,7 +146,7 @@ export default function OnboardingPage() {
           <button
             type="button"
             onClick={next}
-            className="mt-auto w-full cursor-pointer rounded-2xl bg-[var(--color-deep)] py-3.5 font-semibold text-white transition hover:opacity-90"
+            className="mt-auto w-full cursor-pointer btn-save rounded-2xl py-3.5 font-semibold text-white transition hover:opacity-90"
           >
             Set up today
           </button>
@@ -194,20 +196,20 @@ export default function OnboardingPage() {
                 inputMode="decimal"
                 value={saveFirst}
                 onChange={(e) => setSaveFirst(e.target.value)}
-                className="mt-3 w-full rounded-xl border border-[var(--color-deep)]/10 bg-[var(--color-cream)] px-3 py-2 outline-none"
+                className="mt-3 field"
                 placeholder="Amount to set aside"
               />
               <input
                 value={goalName}
                 onChange={(e) => setGoalName(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[var(--color-deep)]/10 bg-[var(--color-cream)] px-3 py-2 outline-none"
+                className="mt-2 field"
                 placeholder="Goal name (e.g. New earphones)"
               />
               <input
                 inputMode="decimal"
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[var(--color-deep)]/10 bg-[var(--color-cream)] px-3 py-2 outline-none"
+                className="mt-2 field"
                 placeholder="Goal target ₱"
               />
             </div>
@@ -216,7 +218,7 @@ export default function OnboardingPage() {
           <button
             type="button"
             onClick={finish}
-            className="mt-auto w-full cursor-pointer rounded-2xl bg-[var(--color-deep)] py-3.5 font-semibold text-white transition hover:opacity-90"
+            className="mt-auto w-full cursor-pointer btn-save rounded-2xl py-3.5 font-semibold text-white transition hover:opacity-90"
           >
             Go to Home
           </button>
@@ -228,7 +230,9 @@ export default function OnboardingPage() {
           <span
             key={i}
             className={`h-1.5 w-6 rounded-full transition ${
-              i === step ? "bg-[var(--color-deep)]" : "bg-[var(--color-deep)]/20"
+              i === step
+                ? "bg-[var(--color-deep)]"
+                : "bg-[var(--color-deep)]/20"
             }`}
           />
         ))}

@@ -12,7 +12,8 @@ import { DailyCashCheck } from "@/components/DailyCashCheck";
 import { StartingCashModal } from "@/components/StartingCashModal";
 import { Modal } from "@/components/Modal";
 import { RingProgress } from "@/components/ui/RingProgress";
-import { Surface } from "@/components/ui/Surface";
+import { PageHero } from "@/components/PageHero";
+import { SectionHead, Surface, textAction } from "@/components/ui/Surface";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY, HOME_TIPS } from "@/lib/content";
 import {
@@ -70,7 +71,7 @@ export function HomeScreen() {
     ? Math.min(
         100,
         Math.round((activeGoal.currentSaved / activeGoal.targetAmount) * 100) ||
-          0
+          0,
       )
     : 0;
   const logCount = today.txs.filter((t) => t.type !== "starting").length;
@@ -83,175 +84,140 @@ export function HomeScreen() {
   }
 
   return (
-    <div className="space-y-4">
-      <section className="blue-field space-y-4 pb-6">
-        <h1 className="text-xl font-semibold leading-snug">
-          {greetingForNow(state.prefs.name)}
-        </h1>
-        {today.hasDay && (
+    <div>
+      <PageHero
+        title={greetingForNow(state.prefs.name).split("!")[0]}
+        sub={new Date(`${today.dayId}T12:00:00`).toLocaleDateString("en-PH", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        })}
+        stats={
+          today.hasDay
+            ? [
+                { label: "Started with", value: formatPeso(today.starting) },
+                { label: COPY.spent, value: formatPeso(today.spent) },
+                { label: COPY.saved, value: formatPeso(today.saved) },
+              ]
+            : undefined
+        }
+      >
+        {today.hasDay ? (
           <>
             <SafeWallet
               amount={today.safeToSpend}
               label={COPY.safeToSpend}
               note={progressCopy(percent)}
             />
-            <dl className="grid grid-cols-3 gap-2">
-              {[
-                [COPY.startingCash, today.starting],
-                [COPY.spent, today.spent],
-                [COPY.saved, today.saved],
-              ].map(([name, value]) => (
-                <div key={name}>
-                  <dt className="text-sm text-white/85">{name}</dt>
-                  <dd className="text-lg font-semibold tabular-nums">
-                    {formatPeso(Number(value))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setExpenseOpen(true)}
-                className="min-h-13 cursor-pointer rounded-2xl bg-white py-3.5 font-semibold text-[var(--color-brown)]"
+                className="min-h-13 cursor-pointer rounded-2xl bg-white font-semibold text-[var(--color-brown)]"
               >
                 {COPY.addExpense}
               </button>
               <button
                 type="button"
                 onClick={() => setSavingsOpen(true)}
-                className="min-h-13 cursor-pointer rounded-2xl border-[1.5px] border-[var(--color-soft)] py-3.5 font-semibold text-white"
+                className="glass min-h-13 cursor-pointer rounded-2xl font-semibold"
               >
                 {COPY.addSavings}
               </button>
             </div>
           </>
-        )}
-      </section>
-
-      <DailyCashCheck
-        open={showCheck}
-        onDone={() => updatePrefs({ dailyCheckDoneOn: today.dayId })}
-        onLater={() => setCheckSnoozedOn(today.dayId)}
-        onAddExpense={() => {
-          setCheckSnoozedOn(today.dayId);
-          setExpenseOpen(true);
-        }}
-      />
-
-      {!today.hasDay ? (
-        <Surface className="fade-up p-6 text-center">
-          <div
-            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl font-bold text-white shadow-[var(--shadow-lift)]"
-            style={{ background: "var(--grad-hero)" }}
-          >
-            ₱
+        ) : (
+          <div className="space-y-3">
+            <SafeWallet
+              amount={0}
+              label={COPY.emptyHomeTitle}
+              note={COPY.emptyHomeBody}
+            />
+            <button
+              type="button"
+              onClick={() => setStartingOpen(true)}
+              className="min-h-13 w-full cursor-pointer rounded-2xl bg-white font-semibold text-[var(--color-brown)]"
+            >
+              {COPY.setStartingCash}
+            </button>
           </div>
-          <p className="text-lg font-semibold text-[var(--color-deep)]">
-            {COPY.emptyHomeTitle}
-          </p>
-          <p className="mt-2 text-sm text-[var(--color-deep)]/75">
-            {COPY.emptyHomeBody}
-          </p>
-          <p className="mt-3 text-sm italic text-[var(--color-brown)]">
-            Wait, saan napunta yung ₱500?
-          </p>
-          <p className="mt-4 rounded-2xl bg-[var(--color-mist)]/60 px-3 py-2 text-left text-[13px] leading-relaxed text-[var(--color-deep)]/75">
-            {tip}
-          </p>
-          <button
-            type="button"
-            onClick={() => setStartingOpen(true)}
-            className="btn-save mt-5 w-full cursor-pointer rounded-2xl py-3.5 font-semibold text-white"
-          >
-            {COPY.setStartingCash}
-          </button>
-        </Surface>
-      ) : null}
+        )}
+      </PageHero>
 
-      {!today.hasDay ? (
+      <div className="stagger space-y-4">
         <HomePayments />
-      ) : (
-        <>
-          <HomePayments />
 
-          <Surface className="fade-up p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-[var(--color-deep)]">
-                {COPY.activeGoal}
-              </p>
-              <Link
-                href="/app/goals"
-                className="cursor-pointer text-[13px] font-semibold text-[var(--color-deep)]/75 underline-offset-2 hover:underline"
-              >
-                See all
-              </Link>
-            </div>
-            {activeGoal ? (
-              <div className="mt-3 flex items-center gap-3">
-                <RingProgress
-                  percent={goalPct}
-                  size={64}
-                  stroke={7}
-                  label={`${goalPct}%`}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-[var(--color-deep)]">
-                    {activeGoal.name}
-                  </p>
-                  <p className="mt-0.5 text-sm text-[var(--color-deep)]/75">
-                    {formatPeso(activeGoal.currentSaved)} of{" "}
-                    {formatPeso(activeGoal.targetAmount)}
-                  </p>
-                  <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-                    {formatPeso(goalRemaining(activeGoal))} {COPY.remaining}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-2">
-                <p className="text-sm text-[var(--color-deep)]/75">
-                  {COPY.noActiveGoal}
-                </p>
-                <Link
-                  href="/app/goals"
-                  className="btn-save mt-3 inline-flex cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold text-white"
+        <DailyCashCheck
+          open={showCheck}
+          onDone={() => updatePrefs({ dailyCheckDoneOn: today.dayId })}
+          onLater={() => setCheckSnoozedOn(today.dayId)}
+          onAddExpense={() => {
+            setCheckSnoozedOn(today.dayId);
+            setExpenseOpen(true);
+          }}
+        />
+
+        {today.hasDay && (
+          <Surface>
+            <SectionHead
+              title={COPY.timelineTitle}
+              sub={`${logCount} ${logCount === 1 ? "entry" : "entries"} today`}
+              action={
+                <button
+                  type="button"
+                  onClick={() => setStartingOpen(true)}
+                  className={textAction}
                 >
-                  {COPY.createGoal}
-                </Link>
-              </div>
-            )}
-          </Surface>
-
-          <Surface className="fade-up p-4">
-            <p className="text-sm leading-relaxed text-[var(--color-deep)]/75">
-              {tip}
-            </p>
-          </Surface>
-
-          <Surface className="fade-up p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-semibold text-[var(--color-deep)]">
-                {COPY.timelineTitle}
-                <span className="block text-sm font-normal text-[var(--color-deep)]/75">
-                  {logCount} {logCount === 1 ? "entry" : "entries"} today
-                </span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => setStartingOpen(true)}
-                className="cursor-pointer rounded-xl bg-[var(--color-mist)] px-2.5 py-1 text-[13px] font-semibold text-[var(--color-deep)] transition hover:bg-[var(--color-soft)]/30"
-              >
-                Edit start
-              </button>
-            </div>
+                  Edit start
+                </button>
+              }
+            />
             <CashTimeline
               transactions={today.txs}
               currentCash={today.currentCash}
             />
           </Surface>
-        </>
-      )}
+        )}
+
+        <Surface>
+          <SectionHead
+            title={COPY.activeGoal}
+            action={
+              <Link href="/app/goals" className={textAction}>
+                {activeGoal ? "See all" : COPY.createGoal}
+              </Link>
+            }
+          />
+          {activeGoal ? (
+            <div className="flex items-center gap-4">
+              <RingProgress
+                percent={goalPct}
+                size={64}
+                stroke={7}
+                label={`${goalPct}%`}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{activeGoal.name}</p>
+                <p className="text-sm text-[var(--color-deep)]/75">
+                  {formatPeso(activeGoal.currentSaved)} of{" "}
+                  {formatPeso(activeGoal.targetAmount)}
+                </p>
+                <p className="text-sm text-[var(--color-deep)]/75">
+                  {formatPeso(goalRemaining(activeGoal))} {COPY.remaining}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-[var(--color-deep)]/75">
+              {COPY.noActiveGoal}
+            </p>
+          )}
+        </Surface>
+
+        <p className="px-5 text-sm leading-relaxed text-[var(--color-deep)]/80">
+          {tip}
+        </p>
+      </div>
 
       <AddExpenseModal
         open={expenseOpen}
@@ -270,9 +236,7 @@ export function HomeScreen() {
         onSubmit={handleStartingSubmit}
         committed={today.spent + today.saved}
         initialAmount={
-          today.hasDay
-            ? today.starting
-            : state.prefs.defaultStartingCash || 500
+          today.hasDay ? today.starting : state.prefs.defaultStartingCash || 500
         }
       />
       <Modal

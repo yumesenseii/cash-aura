@@ -2,10 +2,10 @@
 
 import { useMemo } from "react";
 import { AreaSpark } from "@/components/ui/AreaSpark";
-import { PageHeader, Surface } from "@/components/ui/Surface";
+import { PageHero } from "@/components/PageHero";
+import { SectionHead, Surface } from "@/components/ui/Surface";
 import { RingProgress } from "@/components/ui/RingProgress";
 import { useCashora } from "@/context/CashoraContext";
-import { COPY } from "@/lib/content";
 import {
   buildInsightNarrative,
   dayStreak,
@@ -94,9 +94,7 @@ export default function InsightsPage() {
       saved,
       topCategory: topCategories[0]?.[0],
       topAmount: topCategories[0]?.[1],
-      bestSaveDay: bestSave?.saved
-        ? formatDayLabel(bestSave.dayId)
-        : undefined,
+      bestSaveDay: bestSave?.saved ? formatDayLabel(bestSave.dayId) : undefined,
       bestSaveAmount: bestSave?.saved,
       avgDailySpend,
       weekSpentDelta:
@@ -130,168 +128,130 @@ export default function InsightsPage() {
 
   const maxCat = Math.max(...insights.topCategories.map(([, a]) => a), 1);
 
+  const active = insights.spent + insights.saved > 0;
+  const delta = insights.weekSpentDelta;
+
   return (
-    <div className="space-y-4">
-      <PageHeader
+    <div>
+      <PageHero
         title="Insights"
-        subtitle={COPY.insightsIntro}
+        label="Spent in the last 7 days"
+        amount={insights.spent}
+        note={
+          delta && insights.prevWeek.spent > 0
+            ? `${formatPeso(Math.abs(delta))} ${delta < 0 ? "less" : "more"} than the week before`
+            : undefined
+        }
+        stats={[
+          { label: "Saved", value: formatPeso(insights.saved) },
+          {
+            label: "Daily average",
+            value: formatPeso(Math.round(insights.avgDailySpend)),
+          },
+          {
+            label: "Streak",
+            value: `${insights.streak} ${insights.streak === 1 ? "day" : "days"}`,
+          },
+        ]}
       />
 
-      <Surface className="fade-up p-5">
-        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
-          Story of your week
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--color-deep)]/85">
-          {insights.narrative}
-        </p>
-      </Surface>
+      <div className="stagger space-y-4">
+        <Surface>
+          <SectionHead title="Your week" />
+          <p className="text-[15px] leading-relaxed">{insights.narrative}</p>
+        </Surface>
 
-      <Surface className="fade-up overflow-hidden p-5">
-        <div className="mb-2 flex items-end justify-between">
-          <div>
-            <p className="text-sm font-semibold text-[var(--color-deep)]">
-              Weekly activity
-            </p>
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Spend + save over 7 days
-            </p>
-          </div>
-          <p className="text-sm font-bold tabular-nums text-[var(--color-deep)]">
-            {formatPeso(insights.spent + insights.saved)}
-          </p>
-        </div>
-        <AreaSpark
-          points={insights.weekPoints.map(({ label, value }) => ({
-            label,
-            value,
-          }))}
-          color="#2f78b7"
-        />
-        <div className="mt-1 flex justify-between text-[13px] text-[var(--color-deep)]/75">
-          {insights.weekPoints.map((p) => (
-            <span key={p.dayId}>{p.label.slice(0, 2)}</span>
-          ))}
-        </div>
-      </Surface>
+        {active && (
+          <Surface>
+            <SectionHead title="Day by day" sub="Spent and saved together" />
+            <AreaSpark
+              points={insights.weekPoints.map(({ label, value }) => ({
+                label,
+                value,
+              }))}
+              color="#2f78b7"
+            />
+            <div className="mt-1 flex justify-between text-[13px] text-[var(--color-deep)]/75">
+              {insights.weekPoints.map((p) => (
+                <span key={p.dayId}>{p.label.slice(0, 2)}</span>
+              ))}
+            </div>
+          </Surface>
+        )}
 
-      <section className="grid grid-cols-2 gap-3">
-        <Surface className="fade-up p-4">
-          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
-            This week spent
-          </p>
-          <p className="mt-2 text-xl font-bold tabular-nums text-[var(--color-brown)]">
-            {formatPeso(insights.spent)}
-          </p>
-          {insights.weekSpentDelta !== 0 && (
-            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-              {insights.weekSpentDelta < 0 ? "↓" : "↑"}{" "}
-              {formatPeso(Math.abs(insights.weekSpentDelta))} vs last week
+        <Surface>
+          <SectionHead title="Where it went" />
+          {insights.topCategories.length === 0 ? (
+            <p className="text-sm text-[var(--color-deep)]/75">
+              Log a few expenses to see where cash goes — snacks and jeepney
+              often surprise people.
             </p>
+          ) : (
+            <ul className="space-y-3">
+              {insights.topCategories.map(([cat, amount]) => (
+                <li key={cat}>
+                  <div className="mb-1 flex items-center justify-between text-sm">
+                    <span className="text-[var(--color-deep)]">{cat}</span>
+                    <span className="font-semibold tabular-nums text-[var(--color-deep)]">
+                      {formatPeso(amount)}
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
+                    <div
+                      className="grow h-full rounded-full bg-[image:var(--grad-brown)]"
+                      style={{ width: `${(amount / maxCat) * 100}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </Surface>
-        <Surface className="fade-up p-4">
-          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
-            This week saved
-          </p>
-          <p className="mt-2 text-xl font-bold tabular-nums text-[var(--color-deep)]">
-            {formatPeso(insights.saved)}
-          </p>
-          <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-            Last week {formatPeso(insights.prevWeek.saved)}
-          </p>
-        </Surface>
-      </section>
 
-      <section className="grid grid-cols-2 gap-3">
-        <Surface className="fade-up p-4">
-          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
-            Avg daily spend
-          </p>
-          <p className="mt-2 text-lg font-bold tabular-nums text-[var(--color-deep)]">
-            {formatPeso(Math.round(insights.avgDailySpend))}
-          </p>
-        </Surface>
-        <Surface className="fade-up p-4">
-          <p className="text-[13px] font-medium text-[var(--color-deep)]/75">
-            Highest spend day
-          </p>
-          <p className="mt-2 text-sm font-semibold text-[var(--color-deep)]">
-            {insights.worstSpend?.spent
-              ? formatDayLabel(insights.worstSpend.dayId)
-              : "—"}
-          </p>
-          <p className="text-[13px] tabular-nums text-[var(--color-brown)]">
-            {insights.worstSpend?.spent
-              ? formatPeso(insights.worstSpend.spent)
-              : "No spends yet"}
-          </p>
-        </Surface>
-      </section>
-
-      <Surface className="fade-up flex items-center gap-4 p-5">
-        <RingProgress
-          percent={insights.savedShare}
-          size={100}
-          stroke={10}
-          tone="soft"
-          label={`${insights.savedShare}%`}
-          sublabel="saved"
-        />
-        <div>
-          <p className="font-semibold text-[var(--color-deep)]">Save ratio</p>
-          <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-            Of this week&apos;s logged cash flow
-          </p>
-          <p className="mt-3 text-2xl font-bold text-[var(--color-deep)]">
-            {insights.streak}
-            <span className="ml-1 text-sm font-medium text-[var(--color-deep)]/75">
-              day streak
-            </span>
-          </p>
-          {insights.bestSave?.saved ? (
-            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-              Best save: {formatDayLabel(insights.bestSave.dayId)} (
-              {formatPeso(insights.bestSave.saved)})
-            </p>
-          ) : null}
-        </div>
-      </Surface>
-
-      <Surface className="fade-up p-5">
-        <p className="font-semibold text-[var(--color-deep)]">Top categories</p>
-        {insights.topCategories.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--color-deep)]/75">
-            Log a few expenses to see where cash goes — snacks and jeepney often
-            surprise people.
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-3">
-            {insights.topCategories.map(([cat, amount]) => (
-              <li key={cat}>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="text-[var(--color-deep)]">{cat}</span>
-                  <span className="font-semibold tabular-nums text-[var(--color-deep)]">
-                    {formatPeso(amount)}
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-brown)] to-[var(--color-brown)]"
-                    style={{ width: `${(amount / maxCat) * 100}%` }}
+        {active && (
+          <Surface>
+            <SectionHead title="Saving habit" />
+            <div className="flex items-center gap-4">
+              <RingProgress
+                percent={insights.savedShare}
+                size={88}
+                stroke={9}
+                label={`${insights.savedShare}%`}
+              />
+              <dl className="min-w-0 flex-1 space-y-2 text-sm">
+                <Fact
+                  label="Saved the week before"
+                  value={formatPeso(insights.prevWeek.saved)}
+                />
+                {insights.bestSave?.saved ? (
+                  <Fact
+                    label="Best saving day"
+                    value={formatDayLabel(insights.bestSave.dayId)}
                   />
-                </div>
-              </li>
-            ))}
-          </ul>
+                ) : null}
+                {insights.worstSpend?.spent ? (
+                  <Fact
+                    label="Highest spend day"
+                    value={formatDayLabel(insights.worstSpend.dayId)}
+                  />
+                ) : null}
+              </dl>
+            </div>
+            <p className="mt-3 text-sm text-[var(--color-deep)]/75">
+              Share of this week&apos;s logged cash that you saved.
+            </p>
+          </Surface>
         )}
-      </Surface>
+      </div>
+    </div>
+  );
+}
 
-      <Surface className="fade-up p-4">
-        <p className="text-sm leading-relaxed text-[var(--color-deep)]/75">
-          Habit tip: if one category keeps leading, set a soft daily cap in your
-          head — then watch Safe to Spend before you spend again.
-        </p>
-      </Surface>
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt>{label}</dt>
+      <dd className="shrink-0 text-right font-semibold">{value}</dd>
     </div>
   );
 }

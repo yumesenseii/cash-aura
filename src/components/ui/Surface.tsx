@@ -1,47 +1,40 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-type SurfaceProps = {
+/** Every card in the app: one corner, one shadow, one inner margin. */
+export function Surface({
+  children,
+  className = "p-5",
+  as: Tag = "div",
+}: {
   children: ReactNode;
   className?: string;
   as?: "div" | "section" | "li" | "article";
-  style?: CSSProperties;
-};
-
-export function Surface({
-  children,
-  className = "",
-  as: Tag = "div",
-  style,
-}: SurfaceProps) {
+}) {
   return (
-    <Tag className={`surface-card rounded-2xl ${className}`} style={style}>
-      {children}
-    </Tag>
+    <Tag className={`surface-card rounded-2xl ${className}`}>{children}</Tag>
   );
 }
 
-export function PageHeader({
+export function SectionHead({
   title,
-  subtitle,
+  sub,
   action,
 }: {
   title: string;
-  subtitle?: string;
+  sub?: string;
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-white">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-1 text-sm text-white/85">{subtitle}</p>
-          )}
-        </div>
-        {action ? <div className="shrink-0 pt-1">{action}</div> : null}
+    <div className="mb-3 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-lg font-semibold leading-snug">{title}</h2>
+        {sub && <p className="text-sm text-[var(--color-deep)]/75">{sub}</p>}
       </div>
-    </header>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
   );
 }
+
+/** Class for the small text buttons and links beside a heading. */
+export const textAction =
+  "-my-2.5 -mr-2 inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-semibold text-[#21669f]";

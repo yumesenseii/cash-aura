@@ -91,6 +91,10 @@ const ICONS = {
   payments: IconPayments,
 } as const;
 
+function isActive(href: string, pathname: string) {
+  return href === "/app" ? pathname === href : pathname.startsWith(href);
+}
+
 export function BottomNav() {
   const pathname = usePathname();
   const { ready, state, today } = useCashora();
@@ -98,26 +102,37 @@ export function BottomNav() {
     ? state.payments.filter((p) => needsAttention(p, today.dayId)).length
     : 0;
 
+  const activeIndex = NAV.findIndex((item) => isActive(item.href, pathname));
+
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-deep)]/8 bg-[var(--color-off)]"
+      className="fixed bottom-0 left-0 right-0 z-40 rounded-t-3xl bg-white/95 shadow-[0_-6px_24px_rgba(12,44,77,0.1)] backdrop-blur-lg"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      <ul className="mx-auto flex max-w-md items-stretch justify-between px-2 pt-2">
+      <ul className="relative mx-auto flex max-w-md items-stretch px-2 pt-2">
+        <li
+          aria-hidden
+          className="nav-pill pointer-events-none absolute bottom-0 left-2 top-2 rounded-2xl p-0.5"
+          style={{
+            width: "calc((100% - 1rem) / 5)",
+            transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`,
+            opacity: activeIndex < 0 ? 0 : 1,
+          }}
+        >
+          <span
+            className="block h-full rounded-2xl"
+            style={{ background: "var(--grad-blue)" }}
+          />
+        </li>
         {NAV.map((item) => {
-          const active =
-            item.href === "/app"
-              ? pathname === "/app"
-              : pathname.startsWith(item.href);
+          const active = isActive(item.href, pathname);
           const Icon = ICONS[item.id];
           return (
-            <li key={item.id} className="flex-1">
+            <li key={item.id} className="relative min-w-0 flex-1">
               <Link
                 href={item.href}
-                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-0 py-1.5 text-[12.5px] font-semibold transition-all duration-200 ${
-                  active
-                    ? "bg-[var(--color-mist)] text-[var(--color-deep)]"
-                    : "text-[var(--color-deep)]/75"
+                className={`flex cursor-pointer flex-col items-center gap-0.5 px-0 py-2 text-[12.5px] font-semibold ${
+                  active ? "text-white" : "text-[var(--color-deep)]/75"
                 }`}
               >
                 <span className="relative">
@@ -125,7 +140,7 @@ export function BottomNav() {
                   {item.id === "payments" && dueSoon > 0 && (
                     <span
                       aria-hidden
-                      className="absolute -right-2.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-brown)] px-1 text-[12px] font-bold leading-none text-white"
+                      className="absolute -right-2.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#a0561f] px-1 text-[12px] font-bold leading-none text-white ring-2 ring-white"
                     >
                       {dueSoon}
                     </span>

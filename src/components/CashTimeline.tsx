@@ -37,7 +37,7 @@ export function CashTimeline({ transactions, currentCash }: Props) {
               <span className="relative z-[1] mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--color-deep)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-off)]" />
               </span>
-              <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-2">
+              <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
                 <p className="font-semibold text-[var(--color-deep)]">
                   Current cash
                 </p>
@@ -62,12 +62,11 @@ export function CashTimeline({ transactions, currentCash }: Props) {
             : isExpense
               ? `−${formatPeso(tx.amount)}`
               : `+${formatPeso(tx.amount)}`;
-        const dot =
-          isExpense
-            ? "bg-[var(--color-brown)]"
-            : isSavings
-              ? "bg-[var(--color-soft)]"
-              : "bg-[var(--color-deep)]";
+        const dot = isExpense
+          ? "bg-[var(--color-brown)]"
+          : isSavings
+            ? "bg-[var(--color-soft)]"
+            : "bg-[var(--color-deep)]";
 
         return (
           <li key={tx.id} className="relative flex gap-3 pb-4">

@@ -50,7 +50,7 @@ function StartingCashForm({
     if (value < committed && !warning) {
       setError("");
       setWarning(
-        `You already logged ${formatPeso(committed)} in spending and savings today, so this would leave you below zero. Check the amount, or save it anyway.`
+        `You already logged ${formatPeso(committed)} in spending and savings today, so this would leave you below zero. Check the amount, or save it anyway.`,
       );
       return;
     }
@@ -75,7 +75,7 @@ function StartingCashForm({
               setWarning("");
             }}
             placeholder="e.g. 500"
-            className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-2xl font-semibold text-[var(--color-deep)] outline-none focus:border-[var(--color-soft)]"
+            className="field field-lg"
           />
         </label>
         {(error || warning) && (

@@ -18,7 +18,7 @@ export function NewDayField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="e.g. 500"
-        className="mt-2 w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-lg font-semibold text-[var(--color-deep)] outline-none focus:border-[var(--color-soft)]"
+        className="mt-2 field field-lg"
       />
     </label>
   );

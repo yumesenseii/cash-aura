@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 type ModalProps = {
   open: boolean;
@@ -11,7 +12,6 @@ type ModalProps = {
 
 export function Modal({ open, title, onClose, children }: ModalProps) {
   const titleId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -29,22 +29,22 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+  // Drawn over the whole screen, tab bar included.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end justify-center text-[var(--color-deep)] sm:items-center sm:p-4">
       <button
         type="button"
-        className="absolute inset-0 cursor-pointer bg-[var(--color-deep)]/45 backdrop-blur-[2px]"
+        className="veil-in absolute inset-0 cursor-pointer bg-[#0c2c4d]/60 backdrop-blur-[2px] active:!transform-none"
         aria-label="Close"
         onClick={onClose}
       />
       <div
-        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="surface-card animate-modal-in relative z-10 flex max-h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-2xl shadow-[var(--shadow-lift)]"
+        className="surface-card sheet-in relative z-10 flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl shadow-[var(--shadow-lift)]"
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-deep)]/6 px-5 pb-3 pt-5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-mist)] px-5 py-3">
           <h2
             id={titleId}
             className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-deep)]"
@@ -54,15 +54,16 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl bg-[var(--color-mist)] px-3 py-1 text-sm text-[var(--color-deep)]/75 transition hover:bg-[var(--color-cream)]"
+            className="cursor-pointer min-h-11 rounded-xl bg-[var(--color-mist)] px-4 text-sm font-semibold"
           >
             Close
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-4 [-webkit-overflow-scrolling:touch]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4 [-webkit-overflow-scrolling:touch]">
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

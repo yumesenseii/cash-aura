@@ -3,7 +3,8 @@ import { mapToHistoryBucket } from "@/lib/utils";
 
 const PATHS: Record<ReturnType<typeof mapToHistoryBucket>, string> = {
   Food: "M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2 1.5-3 4-3 7v3h3",
-  Transportation: "M6 5h12a2 2 0 0 1 2 2v9H4V7a2 2 0 0 1 2-2ZM4 11h16M7 16v3M17 16v3",
+  Transportation:
+    "M6 5h12a2 2 0 0 1 2 2v9H4V7a2 2 0 0 1 2-2ZM4 11h16M7 16v3M17 16v3",
   School: "M3 9l9-4 9 4-9 4-9-4ZM7 11v5c3 2 7 2 10 0v-5",
   Personal: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c1-4 4-5 7-5s6 1 7 5",
   Entertainment: "M4 8h16v9H4zM8 8l2-4M14 8l2-4M10 11v3l3-1.5z",

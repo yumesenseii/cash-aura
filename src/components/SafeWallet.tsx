@@ -1,4 +1,4 @@
-import { formatPeso } from "@/lib/utils";
+import { AnimatedPeso } from "@/components/ui/AnimatedPeso";
 
 const BILLS: [number, string][] = [
   [1000, "#a9cdea"],
@@ -39,11 +39,12 @@ export function SafeWallet({
       <div className="wallet-back" />
       {bills.map(([value, color], i) => (
         <div
-          key={i}
+          key={`${i}-${value}`}
           aria-hidden
           className="wallet-bill"
           style={{
-            background: color,
+            background: `linear-gradient(120deg, #ffffff66, transparent 60%), ${color}`,
+            animationDelay: `${i * 70}ms`,
             top: `${(bills.length > 1 ? 0.6 : 2.6) + i * step}rem`,
             marginLeft: `${((i * 37) % 9) - 3}px`,
             transform: `rotate(${(((i * 53) % 7) - 3) * 0.8}deg)`,
@@ -55,7 +56,7 @@ export function SafeWallet({
       <div className="wallet-front">
         <p className="text-[15px]">{label}</p>
         <p className="text-[2.7rem] font-bold leading-tight tracking-tight tabular-nums">
-          {formatPeso(amount)}
+          <AnimatedPeso amount={amount} />
         </p>
         {note && <p className="text-sm text-white/90">{note}</p>}
       </div>

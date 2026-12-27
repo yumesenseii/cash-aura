@@ -20,10 +20,8 @@ export function AreaSpark({
   const span = Math.max(max - min, 1);
 
   const coords = points.map((p, i) => {
-    const x =
-      padX + (i / Math.max(points.length - 1, 1)) * (width - padX * 2);
-    const y =
-      height - padY - ((p.value - min) / span) * (height - padY * 2);
+    const x = padX + (i / Math.max(points.length - 1, 1)) * (width - padX * 2);
+    const y = height - padY - ((p.value - min) / span) * (height - padY * 2);
     return { x, y, ...p };
   });
 
@@ -59,7 +57,14 @@ export function AreaSpark({
         strokeLinejoin="round"
       />
       {last && (
-        <circle cx={last.x} cy={last.y} r="4.5" fill="#143f66" stroke="#ffffff" strokeWidth="2" />
+        <circle
+          cx={last.x}
+          cy={last.y}
+          r="4.5"
+          fill="#143f66"
+          stroke="#ffffff"
+          strokeWidth="2"
+        />
       )}
     </svg>
   );

@@ -16,6 +16,7 @@ import {
   parsePeso,
   roundCents,
 } from "@/lib/utils";
+import { DateField } from "@/components/ui/DateField";
 import { Modal } from "./Modal";
 import { NewDayField } from "./NewDayField";
 
@@ -64,7 +65,7 @@ function PaymentForm({
   const [amount, setAmount] = useState(payment ? String(payment.amount) : "");
   const [dueDate, setDueDate] = useState(payment?.dueDate ?? "");
   const [repeat, setRepeat] = useState<PaymentRepeat>(
-    payment?.repeat ?? "none"
+    payment?.repeat ?? "none",
   );
   const [count, setCount] = useState(payment?.paymentsLeft?.toString() ?? "");
   const [note, setNote] = useState(payment?.note ?? "");
@@ -82,7 +83,9 @@ function PaymentForm({
     if (
       repeat !== "none" &&
       count.trim() &&
-      (!Number.isInteger(paymentsLeft) || paymentsLeft < 1 || paymentsLeft > 999)
+      (!Number.isInteger(paymentsLeft) ||
+        paymentsLeft < 1 ||
+        paymentsLeft > 999)
     ) {
       return setError("Payments left should be a whole number, like 6.");
     }
@@ -91,7 +94,7 @@ function PaymentForm({
       : 0;
     if (value < setAside) {
       return setError(
-        `You already set aside ${formatPeso(setAside)} for this. Enter that or more, or edit those savings in History.`
+        `You already set aside ${formatPeso(setAside)} for this. Enter that or more, or edit those savings in History.`,
       );
     }
     const input = {
@@ -139,12 +142,7 @@ function PaymentForm({
         </label>
         <label className="block min-w-0">
           <span className={label}>Due date</span>
-          <input
-            className="field min-h-[3.1rem] min-w-0 appearance-none"
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-          />
+          <DateField value={dueDate} onChange={setDueDate} />
         </label>
         <label className="block min-w-0">
           <span className={label}>Type</span>
@@ -231,7 +229,7 @@ function SetAsideForm({
   const plan = paymentPlan(payment, state.transactions, today.dayId);
   const needsStart = !today.hasDay;
   const [start, setStart] = useState(
-    String(state.prefs.defaultStartingCash || "")
+    String(state.prefs.defaultStartingCash || ""),
   );
   const [amount, setAmount] = useState(String(plan.leftToday || ""));
   const [error, setError] = useState("");
@@ -252,11 +250,15 @@ function SetAsideForm({
       return setError(
         cashLeft > 0
           ? `You have ${formatPeso(cashLeft)} left today. Enter that or less.`
-          : "You have no cash left to set aside today."
+          : "You have no cash left to set aside today.",
       );
     }
     if (
-      !setAsideForPayment({ paymentId: payment.id, amount: value, startingCash })
+      !setAsideForPayment({
+        paymentId: payment.id,
+        amount: value,
+        startingCash,
+      })
     ) {
       return setError(NEW_DAY);
     }
@@ -278,7 +280,7 @@ function SetAsideForm({
       <label className="block">
         <span className={label}>Amount (₱)</span>
         <input
-          className="field text-2xl font-semibold"
+          className="field field-lg"
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
@@ -320,12 +322,12 @@ function MarkPaidForm({
   const { setAside, remaining } = paymentPlan(
     payment,
     state.transactions,
-    today.dayId
+    today.dayId,
   );
   const [fromCash, setFromCash] = useState(true);
   const needsStart = fromCash && remaining > 0 && !today.hasDay;
   const [start, setStart] = useState(
-    String(state.prefs.defaultStartingCash || "")
+    String(state.prefs.defaultStartingCash || ""),
   );
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");

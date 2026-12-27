@@ -13,7 +13,11 @@
   --foreground: var(--color-deep);
   --shadow-soft: 0 1px 2px rgba(20, 63, 102, 0.06), 0 6px 18px rgba(20, 63, 102, 0.06);
   --shadow-lift: 0 14px 36px rgba(20, 63, 102, 0.18);
-  --grad-hero: var(--color-deep);
+  --navy: #0c2c4d; /* top of the header, behind the clock */
+  --grad-blue: linear-gradient(135deg, #2470ab, #143f66);
+  --grad-brown: linear-gradient(135deg, #a0633a, #6f3f1f);
+  --grad-hero: var(--grad-blue);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -44,8 +48,13 @@ html {
   }
 }
 
+/* The phone paints the area behind the clock with this colour. */
+html,
 body {
-  background: var(--background);
+  background: var(--navy);
+}
+
+body {
   color: var(--foreground);
   font-family: var(--font-poppins), "Poppins", sans-serif;
 }
@@ -63,46 +72,74 @@ textarea {
   }
 }
 
-/* A blue field runs behind the top bar and page title. */
-.app-atmosphere {
-  --field: calc(10.5rem + env(safe-area-inset-top));
-  position: relative;
-  overflow-x: clip;
-  background: linear-gradient(
-    var(--color-deep) 0 var(--field),
-    var(--color-cream) var(--field)
-  );
-}
-
+.app-atmosphere,
 .app-plain {
   position: relative;
-  background: var(--color-cream);
+  overflow-x: clip;
+  background: linear-gradient(#f8f2eb, #e9f1f8);
 }
 
-/* Stretches a section's blue background to the edges of the screen. */
-.blue-field {
+/* Keeps the clock readable when the page scrolls under it. */
+.status-strip {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--navy);
+}
+
+/* The blue-to-brown header. Its background reaches the screen edges. */
+.hero {
   position: relative;
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.25rem;
   color: #fff;
 }
 
-.blue-field::before {
+.hero::before,
+.hero::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -12rem -100vw 0;
-  background: var(--color-deep);
+  top: -12rem;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  border-radius: 0 0 2rem 2rem;
+}
+
+.hero::before {
+  background: linear-gradient(var(--navy) 12rem, #1c5a8c 82%, #2a6da5);
+  box-shadow: 0 12px 30px rgba(12, 44, 77, 0.22);
+}
+
+.hero::after {
+  background:
+    radial-gradient(70% 55% at 100% 100%, #985a31, transparent),
+    radial-gradient(60% 40% at 0% 75%, rgba(84, 158, 215, 0.45), transparent);
+  /* Fades in below the clock, so no line shows under it. */
+  mask-image: linear-gradient(transparent 12rem, #000 19rem);
+  animation: glow 9s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.glass {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .surface-card {
   background: var(--color-off);
   box-shadow: var(--shadow-soft);
-}
-
-.surface-hero {
-  background: #1f5688;
-  box-shadow: var(--shadow-soft);
-  position: relative;
-  overflow: hidden;
 }
 
 /* The wallet that holds Safe to Spend */
@@ -116,7 +153,7 @@ textarea {
   position: absolute;
   inset: 3.6rem 0 0;
   border-radius: 1.4rem;
-  background: #553320;
+  background: linear-gradient(#6b4229, #452716);
 }
 
 .wallet-bill {
@@ -134,6 +171,13 @@ textarea {
   line-height: 1;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.18);
   transform-origin: 50% 100%;
+  animation: bill-in 700ms var(--ease) backwards;
+}
+
+@keyframes bill-in {
+  from {
+    translate: 0 6rem;
+  }
 }
 
 .wallet-bill::after {
@@ -151,7 +195,7 @@ textarea {
   display: grid;
   align-content: center;
   border-radius: 0.9rem 0.9rem 1.4rem 1.4rem;
-  background: linear-gradient(#87532f, #744526);
+  background: linear-gradient(150deg, #a5693f, #7d4a28 45%, #5f3519);
   box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.25);
   padding: 0.75rem 1.4rem;
   color: #fff;
@@ -167,35 +211,38 @@ textarea {
   pointer-events: none;
 }
 
-.btn-expense,
-.btn-save {
-  transition: transform 150ms ease, background-color 150ms ease;
+button,
+a {
+  transition:
+    transform 180ms var(--ease),
+    filter 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn-expense {
-  background: var(--color-brown);
+  background: var(--grad-brown);
+  box-shadow: 0 6px 16px rgba(111, 63, 31, 0.24);
 }
 
 .btn-save {
-  background: var(--color-deep);
+  background: var(--grad-blue);
+  box-shadow: 0 6px 16px rgba(20, 63, 102, 0.24);
 }
 
-.btn-expense:hover {
-  background: #744526;
-}
-
+.btn-expense:hover,
 .btn-save:hover {
-  background: #1f5688;
-}
-
-.btn-expense:active,
-.btn-save:active {
-  transform: scale(0.98);
+  filter: brightness(1.08);
 }
 
 .btn-expense:disabled,
 .btn-save:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
+  box-shadow: none;
 }
 
 .field {
@@ -213,44 +260,119 @@ textarea {
   border-color: var(--color-blue);
 }
 
+.field-lg {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* iPhones otherwise size date boxes past the edge of the card. */
+input[type="date"].field,
+input[type="time"].field {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3.1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.field.date-empty:not(:focus) {
+  color: transparent;
+}
+
+.date-hint {
+  position: absolute;
+  inset: 0 auto 0 1rem;
+  display: flex;
+  align-items: center;
+  color: #5b7489;
+  pointer-events: none;
+}
+
+.field:focus + .date-hint {
+  display: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-soft);
   outline-offset: 2px;
 }
 
+/* Movement. "backwards" leaves no transform behind once it ends. */
+.stagger > * {
+  animation: rise 520ms var(--ease) backwards;
+}
+
+.stagger > :nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.stagger > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.stagger > :nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+
 .fade-up {
-  animation: fade-up 420ms ease both;
+  animation: rise 420ms var(--ease) backwards;
 }
 
-@keyframes fade-up {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(18px);
   }
 }
 
-.animate-modal-in {
-  animation: modal-in 280ms ease both;
+.grow {
+  transform-origin: 0 50%;
+  transition: width 600ms var(--ease);
+  animation: grow 900ms var(--ease) 200ms backwards;
 }
 
-@keyframes modal-in {
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ring-in {
+  transition: stroke-dashoffset 600ms var(--ease);
+  animation: ring-in 1000ms var(--ease) 200ms backwards;
+}
+
+@keyframes ring-in {
+  from {
+    stroke-dashoffset: var(--ring);
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 380ms var(--ease) backwards;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.veil-in {
+  animation: veil-in 220ms ease backwards;
+}
+
+@keyframes veil-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fade-up,
-  .animate-modal-in {
-    animation: none;
-  }
+.nav-pill {
+  transition: transform 420ms var(--ease), opacity 200ms ease;
 }

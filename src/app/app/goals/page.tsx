@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { AddSavingsModal } from "@/components/AddSavingsModal";
 import { Modal } from "@/components/Modal";
-import { PageHeader, Surface } from "@/components/ui/Surface";
+import { heroAction, PageHero } from "@/components/PageHero";
+import { DateField } from "@/components/ui/DateField";
+import { SectionHead, Surface } from "@/components/ui/Surface";
 import { RingProgress } from "@/components/ui/RingProgress";
 import { useCashora } from "@/context/CashoraContext";
 import { COPY, GOAL_TEMPLATES } from "@/lib/content";
@@ -34,25 +36,23 @@ export default function GoalsPage() {
   const overview = useMemo(() => {
     const totalSaved = state.goals.reduce((s, g) => s + g.currentSaved, 0);
     const active = state.goals.filter(
-      (g) => g.currentSaved < g.targetAmount
+      (g) => g.currentSaved < g.targetAmount,
     ).length;
     const monthStart = monthStartId(dayId);
     const savedThisMonth = state.transactions
       .filter(
         (t) =>
-          t.type === "savings" &&
-          t.dayId >= monthStart &&
-          t.dayId <= dayId
+          t.type === "savings" && t.dayId >= monthStart && t.dayId <= dayId,
       )
       .reduce((s, t) => s + t.amount, 0);
     return { totalSaved, active, savedThisMonth };
   }, [dayId, state.goals, state.transactions]);
 
   const activeGoals = state.goals.filter(
-    (g) => g.currentSaved < g.targetAmount
+    (g) => g.currentSaved < g.targetAmount,
   );
   const completedGoals = state.goals.filter(
-    (g) => g.currentSaved >= g.targetAmount
+    (g) => g.currentSaved >= g.targetAmount,
   );
 
   function openCreateFromTemplate(t: (typeof GOAL_TEMPLATES)[number]) {
@@ -145,154 +145,119 @@ export default function GoalsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
+    <div>
+      <PageHero
         title="Goals"
-        subtitle="What am I saving for?"
+        action={
+          <button type="button" onClick={openCreate} className={heroAction}>
+            New goal
+          </button>
+        }
+        label="Total saved"
+        amount={overview.totalSaved}
+        stats={[
+          { label: "This month", value: formatPeso(overview.savedThisMonth) },
+          { label: "Active", value: String(overview.active) },
+          { label: "Completed", value: String(completedGoals.length) },
+        ]}
       />
 
-      <Surface className="fade-up p-4">
-        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
-          Savings overview
-        </p>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Total saved
-            </p>
-            <p className="font-bold tabular-nums text-[var(--color-deep)]">
-              {formatPeso(overview.totalSaved)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              Active
-            </p>
-            <p className="font-bold text-[var(--color-deep)]">
-              {overview.active}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[var(--color-mist)]/50 px-2 py-2">
-            <p className="text-[13px] text-[var(--color-deep)]/75">
-              This month
-            </p>
-            <p className="font-bold tabular-nums text-[var(--color-deep)]">
-              {formatPeso(overview.savedThisMonth)}
-            </p>
-          </div>
-        </div>
-      </Surface>
+      <div className="stagger space-y-4">
+        <section className="space-y-4">
+          {activeGoals.length === 0 ? (
+            <Surface>
+              <SectionHead
+                title={COPY.goalsEmptyTitle}
+                sub={COPY.goalsEmptyBody}
+              />
+              <button
+                type="button"
+                onClick={openCreate}
+                className="btn-save min-h-13 w-full cursor-pointer rounded-2xl font-semibold text-white"
+              >
+                {COPY.createGoal}
+              </button>
+            </Surface>
+          ) : (
+            activeGoals.map((goal) => (
+              <GoalCard
+                key={goal.id}
+                goal={goal}
+                onAdd={() => {
+                  setActiveGoalId(goal.id);
+                  setSavingsOpen(true);
+                }}
+                onEdit={() => openEdit(goal)}
+                onDelete={() => {
+                  if (window.confirm(`Delete goal “${goal.name}”?`)) {
+                    deleteGoal(goal.id);
+                  }
+                }}
+              />
+            ))
+          )}
+        </section>
 
-      <Surface className="fade-up p-4">
-        <p className="text-sm font-semibold text-[var(--color-deep)]">
-          {COPY.suggestedGoals}
-        </p>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-          {GOAL_TEMPLATES.map((t) => (
-            <button
-              key={t.name}
-              type="button"
-              onClick={() => openCreateFromTemplate(t)}
-              className="min-w-[9.5rem] shrink-0 cursor-pointer rounded-2xl border border-[var(--color-deep)]/10 bg-[var(--color-mist)]/50 px-3 py-3 text-left transition hover:bg-[var(--color-mist)]"
-            >
-              <p className="text-sm font-semibold text-[var(--color-deep)]">
-                {t.name}
-              </p>
-              <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">{t.blurb}</p>
-              <p className="mt-2 text-sm font-bold tabular-nums text-[var(--color-deep)]">
-                {formatPeso(t.targetAmount)}
-              </p>
-            </button>
-          ))}
-        </div>
-      </Surface>
-
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[var(--color-deep)]/75">
-            Active goals
-          </h2>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="cursor-pointer text-sm font-semibold text-[var(--color-deep)] underline-offset-2 hover:underline"
-          >
-            {COPY.createGoal}
-          </button>
-        </div>
-
-        {activeGoals.length === 0 ? (
-          <Surface className="p-6 text-center">
-            <p className="text-lg font-semibold text-[var(--color-deep)]">
-              {COPY.goalsEmptyTitle}
-            </p>
-            <p className="mt-2 text-sm text-[var(--color-deep)]/75">
-              {COPY.goalsEmptyBody}
-            </p>
-            <button
-              type="button"
-              onClick={openCreate}
-              className="btn-save mt-5 w-full cursor-pointer rounded-2xl py-3.5 font-semibold text-white"
-            >
-              {COPY.createGoal}
-            </button>
-          </Surface>
-        ) : (
-          activeGoals.map((goal) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              onAdd={() => {
-                setActiveGoalId(goal.id);
-                setSavingsOpen(true);
-              }}
-              onEdit={() => openEdit(goal)}
-              onDelete={() => {
-                if (window.confirm(`Delete goal “${goal.name}”?`)) {
-                  deleteGoal(goal.id);
-                }
-              }}
-            />
-          ))
-        )}
-      </section>
-
-      {completedGoals.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold text-[var(--color-deep)]/75">
-            Completed goals
-          </h2>
-          {completedGoals.map((goal) => (
-            <Surface key={goal.id} className="fade-up p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-[var(--color-deep)]">
-                    {goal.icon || "🎧"} {goal.name}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-deep)]/75">
-                    {formatPeso(goal.currentSaved)} /{" "}
-                    {formatPeso(goal.targetAmount)}
-                  </p>
-                  <p className="mt-2 text-sm font-medium text-[var(--color-deep)]/75">
-                    ✓ Goal completed
-                  </p>
+        {completedGoals.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="px-5 pt-2 text-lg font-semibold">Completed</h2>
+            {completedGoals.map((goal) => (
+              <Surface key={goal.id} className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-[var(--color-deep)]">
+                      {goal.icon || "🎧"} {goal.name}
+                    </p>
+                    <p className="mt-1 text-sm text-[var(--color-deep)]/75">
+                      {formatPeso(goal.currentSaved)} /{" "}
+                      {formatPeso(goal.targetAmount)}
+                    </p>
+                    <p className="mt-2 text-sm font-medium text-[var(--color-deep)]/75">
+                      ✓ Goal completed
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(`Delete goal “${goal.name}”?`)) {
+                        deleteGoal(goal.id);
+                      }
+                    }}
+                    className="cursor-pointer text-[13px] font-semibold text-red-700"
+                  >
+                    Delete
+                  </button>
                 </div>
+              </Surface>
+            ))}
+          </section>
+        )}
+
+        <Surface>
+          <SectionHead title={COPY.suggestedGoals} />
+          <ul className="-mb-3 -mt-2 divide-y divide-[var(--color-mist)]">
+            {GOAL_TEMPLATES.map((t) => (
+              <li key={t.name}>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (window.confirm(`Delete goal “${goal.name}”?`)) {
-                      deleteGoal(goal.id);
-                    }
-                  }}
-                  className="cursor-pointer text-[13px] font-semibold text-red-700"
+                  onClick={() => openCreateFromTemplate(t)}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left"
                 >
-                  Delete
+                  <span className="min-w-0">
+                    <span className="block font-medium">{t.name}</span>
+                    <span className="block text-sm text-[var(--color-deep)]/75">
+                      {t.blurb}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">
+                    {formatPeso(t.targetAmount)}
+                  </span>
                 </button>
-              </div>
-            </Surface>
-          ))}
-        </section>
-      )}
+              </li>
+            ))}
+          </ul>
+        </Surface>
+      </div>
 
       <Modal
         open={showForm}
@@ -327,13 +292,9 @@ export default function GoalsPage() {
             <span className="mb-1 block text-[var(--color-deep)]/75">
               Target date
             </span>
-            <input
-              type="date"
+            <DateField
               value={draft.targetDate}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, targetDate: e.target.value }))
-              }
-              className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+              onChange={(targetDate) => setDraft((d) => ({ ...d, targetDate }))}
             />
           </label>
           <label className="block text-sm">
@@ -348,7 +309,7 @@ export default function GoalsPage() {
                   category: e.target.value as GoalCategory,
                 }))
               }
-              className="w-full cursor-pointer rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+              className="field cursor-pointer"
             >
               {GOAL_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -417,101 +378,83 @@ function GoalCard({
 }) {
   const pct = Math.min(
     100,
-    Math.round((goal.currentSaved / goal.targetAmount) * 100) || 0
+    Math.round((goal.currentSaved / goal.targetAmount) * 100) || 0,
   );
   const pace = savingsPace(goal);
   const milestones = goalMilestones(goal);
   const icon =
-    goal.icon ||
-    (goal.category ? GOAL_CATEGORY_ICONS[goal.category] : "🎯");
+    goal.icon || (goal.category ? GOAL_CATEGORY_ICONS[goal.category] : "🎯");
 
   return (
-    <Surface className="fade-up p-5">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="font-semibold text-[var(--color-deep)]">
-            {icon} {goal.name}
-          </p>
-          {goal.category && (
-            <p className="mt-0.5 text-[13px] text-[var(--color-deep)]/75">
-              {goal.category}
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="cursor-pointer text-[13px] font-semibold text-[var(--color-deep)]/75"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className="cursor-pointer text-[13px] font-semibold text-red-700"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
+    <Surface>
+      <SectionHead title={`${icon} ${goal.name}`} sub={goal.category} />
 
-      <div className="mt-4 flex items-center gap-4">
+      <div className="flex items-center gap-4">
         <RingProgress percent={pct} size={88} stroke={9} label={`${pct}%`} />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-[var(--color-deep)]">
-            {formatPeso(goal.currentSaved)} / {formatPeso(goal.targetAmount)}
+        <div className="min-w-0 flex-1 text-sm">
+          <p className="text-xl font-bold tabular-nums">
+            {formatPeso(goal.currentSaved)}
           </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-mist)]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[var(--color-deep)] to-[var(--color-soft)]"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <p className="mt-2 text-[13px] font-medium text-[var(--color-deep)]/75">
+          <p>of {formatPeso(goal.targetAmount)}</p>
+          <p className="text-[var(--color-deep)]/75">
             {formatPeso(goalRemaining(goal))} remaining
           </p>
-          {goal.targetDate && (
-            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-              Target: {formatLongDate(goal.targetDate)}
-            </p>
-          )}
-          {pace.perWeek !== null && (
-            <p className="mt-1 text-[13px] text-[var(--color-deep)]/75">
-              Suggested: {formatPeso(pace.perWeek)} / week
-              {pace.perDay !== null ? ` (~${formatPeso(pace.perDay)}/day)` : ""}
-            </p>
-          )}
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-[var(--color-mist)]/40 p-3">
-        <p className="text-[13px] font-bold text-[var(--color-deep)]/75">
-          Milestones
+      {(goal.targetDate || pace.perWeek !== null) && (
+        <p className="mt-4 rounded-xl bg-[var(--color-mist)] px-4 py-3 text-sm">
+          {goal.targetDate && `Target: ${formatLongDate(goal.targetDate)}. `}
+          {pace.perWeek !== null &&
+            `Save ${formatPeso(pace.perWeek)} a week${
+              pace.perDay !== null
+                ? `, or ${formatPeso(pace.perDay)} a day`
+                : ""
+            }.`}
         </p>
-        <ul className="mt-2 space-y-1">
-          {milestones.map((m) => (
-            <li
-              key={m.id}
-              className={`text-[13px] ${
-                m.done
-                  ? "text-[var(--color-deep)]"
-                  : "text-[var(--color-deep)]/75"
-              }`}
-            >
-              {m.done ? "✓" : "○"} {m.label}
-            </li>
-          ))}
-        </ul>
-      </div>
+      )}
+
+      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Milestones">
+        {milestones.map((m) => (
+          <li
+            key={m.id}
+            className={`rounded-full px-3 py-1 text-[13px] font-medium ${
+              m.done
+                ? "bg-[image:var(--grad-blue)] text-white"
+                : "bg-[var(--color-mist)]"
+            }`}
+          >
+            {m.done && <span className="sr-only">Reached: </span>}
+            {m.label}
+          </li>
+        ))}
+      </ul>
 
       <button
         type="button"
         onClick={onAdd}
-        className="btn-save mt-4 w-full cursor-pointer rounded-2xl py-2.5 text-sm font-semibold text-white"
+        className="btn-save mt-5 min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold text-white"
       >
         Add Savings
       </button>
+      <div className="-mb-3 mt-2 grid grid-cols-2 gap-3 text-sm font-semibold">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Edit ${goal.name}`}
+          className="min-h-11 cursor-pointer"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Delete ${goal.name}`}
+          className="min-h-11 cursor-pointer text-red-700"
+        >
+          Delete
+        </button>
+      </div>
     </Surface>
   );
 }
@@ -537,7 +480,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         inputMode={inputMode ? "decimal" : undefined}
-        className="w-full rounded-xl border border-[var(--color-deep)]/12 bg-[var(--color-cream)] px-3 py-2.5 outline-none"
+        className="field"
       />
     </label>
   );

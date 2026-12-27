@@ -38,7 +38,7 @@ function SavingsForm({
   const { state, today } = useCashora();
   const needsStart = !today.hasDay;
   const [start, setStart] = useState(
-    String(state.prefs.defaultStartingCash || "")
+    String(state.prefs.defaultStartingCash || ""),
   );
   const [amount, setAmount] = useState("");
   const [goalId, setGoalId] = useState(preferredGoalId || goals[0]?.id || "");
@@ -62,7 +62,7 @@ function SavingsForm({
       setError(
         cashLeft > 0
           ? `You have ${formatPeso(cashLeft)} left today. Enter that or less.`
-          : "You have no cash left to save today."
+          : "You have no cash left to save today.",
       );
       return;
     }
@@ -95,7 +95,7 @@ function SavingsForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="e.g. 100"
-            className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-2xl font-semibold text-[var(--color-deep)] outline-none focus:border-[var(--color-soft)]"
+            className="field field-lg"
           />
         </label>
         {goals.length > 0 && (
@@ -106,7 +106,7 @@ function SavingsForm({
             <select
               value={goalId}
               onChange={(e) => setGoalId(e.target.value)}
-              className="w-full cursor-pointer rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-[var(--color-deep)] outline-none"
+              className="field cursor-pointer"
             >
               {goals.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -124,10 +124,14 @@ function SavingsForm({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Savings First"
-            className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-[var(--color-deep)] outline-none"
+            className="field"
           />
         </label>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <button
           type="submit"
           className="btn-save w-full cursor-pointer rounded-2xl py-3.5 text-base font-semibold text-white"

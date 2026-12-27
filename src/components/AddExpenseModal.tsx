@@ -94,7 +94,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
               clearMessages();
             }}
             placeholder="e.g. 50"
-            className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-2xl font-semibold text-[var(--color-deep)] outline-none focus:border-[var(--color-brown)]"
+            className="field field-lg"
           />
         </label>
         <label className="block">
@@ -104,7 +104,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-            className="w-full cursor-pointer rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-[var(--color-deep)] outline-none"
+            className="field cursor-pointer"
           >
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -121,7 +121,7 @@ export function AddExpenseModal({ open, onClose, onSubmit }: Props) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="What was it?"
-            className="w-full rounded-2xl border border-[var(--color-deep)]/15 bg-[var(--color-cream)] px-4 py-3 text-[var(--color-deep)] outline-none"
+            className="field"
           />
         </label>
         {(error || warning) && (
